@@ -222,6 +222,11 @@ body[data-tab=debts] .tp[data-p=debts],body[data-tab=goals] .tp[data-p=goals]{di
 .shm{display:flex;flex-wrap:wrap;gap:8px}
 .shc{padding:7px 14px;border-radius:999px;background:var(--on);color:var(--sky);font-weight:600;font-size:14px}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.04em;padding:14px;border-radius:14px;background:var(--deep);border:1px dashed var(--line2);word-break:break-all;margin-bottom:12px;user-select:all}
+.legal h4{margin:20px 0 6px;font-size:15px;font-weight:700;color:var(--sky)}
+.legal h4:first-of-type{margin-top:12px}
+.legal p,.legal li{margin:0 0 8px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.legal ul{margin:0 0 8px;padding-left:20px}
+.lnk{background:none;border:0;padding:0;color:var(--sky);font:inherit;text-decoration:underline;text-align:left}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -375,10 +380,12 @@ html.locked body>*:not(#lock){visibility:hidden}
 <form class="tp" data-p="set" id="fSet" novalidate><div class="wrap">
   <div class="pg-h"><button type="button" class="ib" id="sBack" hidden aria-label="Retour">‹</button><h1 id="sTitle">Réglages</h1></div>
   <div id="sbody">
-    <div class="sp" data-s=""><button type="button" class="pf" data-go="acc"><span class="av" id="pfAv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b id="pfN">Non connecté</b><small id="pfS">Touche pour synchroniser tes données</small></span><span class="mc" aria-hidden="true">›</span></button><div class="gt">Mon budget</div><div class="ml"><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="rec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mt"><b>Opérations récurrentes</b><small id="rRecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="shr"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 5.8"/></svg></span><span class="mt"><b>Budget partagé</b><small id="rShrS">Connexion requise</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="gt">Application</div><div class="ml"><button type="button" class="mr" data-go="look"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt"><b>Apparence</b><small id="rLookS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="ft">Tes données restent sur ton appareil,<br>ou dans ton compte si tu es connecté.</div></div>
+    <div class="sp" data-s=""><button type="button" class="pf" data-go="acc"><span class="av" id="pfAv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b id="pfN">Non connecté</b><small id="pfS">Touche pour synchroniser tes données</small></span><span class="mc" aria-hidden="true">›</span></button><div class="gt">Mon budget</div><div class="ml"><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="rec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mt"><b>Opérations récurrentes</b><small id="rRecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="shr"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 5.8"/></svg></span><span class="mt"><b>Budget partagé</b><small id="rShrS">Connexion requise</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="gt">Application</div><div class="ml"><button type="button" class="mr" data-go="look"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt"><b>Apparence</b><small id="rLookS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="legal"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.400 8 8 9 4.600-1 8-4.500 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="mt"><b>Conditions et confidentialité</b><small id="rLegalS">Conditions d’utilisation, données</small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="ft">Tes données restent sur ton appareil,<br>ou dans ton compte si tu es connecté.</div></div>
     <div class="sp" data-s="acc" hidden><section class="cd">
       <div class="lbl" id="accT">Compte : connexion indisponible pour le moment.</div>
       <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
+      <div class="lbl" style="margin-top:12px">En te connectant, tu acceptes les <button type="button" class="lnk" data-go="legal">conditions d’utilisation et la politique de confidentialité</button>.</div>
+      <button class="sec danger" type="button" id="acDel" hidden>Supprimer mes données en ligne</button>
     </section></div>
     <div class="sp" data-s="cur" hidden><section class="cd">
       <label>Monnaie affichée<input id="sCur" maxlength="8"></label>
@@ -404,6 +411,38 @@ html.locked body>*:not(#lock){visibility:hidden}
       <div class="lbl" style="margin-top:12px">Auto suit le réglage de ton téléphone.</div>
     </section></div>
     <div class="sp" data-s="shr" hidden><section class="cd" id="shrBody"><div class="lbl">Connecte-toi avec Google pour partager ton budget avec un proche.</div></section></div>
+    <div class="sp" data-s="legal" hidden><section class="cd legal">
+      <div class="lbl" style="margin-bottom:6px">Dernière mise à jour : 1er décembre 2026</div>
+
+      <h4>1. L’application</h4>
+      <p>« Mon budget » est une application gratuite de suivi de budget personnel. Elle est fournie telle quelle, sans garantie d’aucune sorte, et ne constitue pas un conseil financier. Tu restes responsable de l’exactitude des informations que tu saisis et des décisions que tu prends.</p>
+
+      <h4>2. Utilisation</h4>
+      <p>Tu peux utiliser l’app pour ton usage personnel ou familial. Tu t’engages à ne pas chercher à accéder aux données d’autres personnes, à ne pas perturber le service et à ne pas l’utiliser à des fins illégales.</p>
+
+      <h4>3. Tes données</h4>
+      <p>Par défaut, tout reste sur ton appareil, dans le stockage du navigateur : opérations, budgets, dettes, objectifs et réglages. Rien n’est envoyé sur Internet. Si tu vides les données du site ou perds ton téléphone sans sauvegarde, elles sont perdues. Pense à utiliser « Sauvegarde et export ».</p>
+
+      <h4>4. Compte et synchronisation</h4>
+      <p>Si tu te connectes avec Google, l’app utilise les services Firebase de Google (authentification et base de données) pour synchroniser tes données entre tes appareils. Sont alors enregistrés : ton adresse e-mail (fournie par Google), tes opérations, budgets, dettes, objectifs et réglages, ainsi que ton prénom si tu utilises un budget partagé.</p>
+      <p>Chaque compte ne peut lire et modifier que ses propres données. Les données sont stockées chez Google, qui peut les traiter hors de ton pays, selon ses propres conditions et sa politique de confidentialité.</p>
+
+      <h4>5. Budget partagé</h4>
+      <p>Dans un budget partagé, toutes les personnes qui détiennent le code d’invitation peuvent rejoindre le foyer. Chaque membre voit, modifie et supprime les données communes, et son prénom apparaît sur les opérations qu’il ajoute. Ne partage le code qu’avec des personnes de confiance. Quitter le foyer te rend ton budget personnel ; les données communes restent disponibles pour les autres membres.</p>
+
+      <h4>6. Ce que nous ne faisons pas</h4>
+      <ul><li>Aucune publicité.</li><li>Aucune vente ni cession de tes données.</li><li>Aucun outil d’analyse ou de suivi.</li></ul>
+      <p>L’app charge la police de caractères depuis Google Fonts, ce qui peut transmettre ton adresse IP à Google.</p>
+
+      <h4>7. Contrôle et suppression</h4>
+      <p>Tu peux à tout moment télécharger une sauvegarde, exporter tes opérations, supprimer tes données en ligne (Compte et synchronisation) ou effacer celles de cet appareil (Sauvegarde et export).</p>
+
+      <h4>8. Responsabilité</h4>
+      <p>Dans la limite permise par la loi, l’éditeur ne peut être tenu responsable d’une perte de données, d’une interruption du service ou d’une erreur de calcul. L’app peut être modifiée ou arrêtée à tout moment.</p>
+
+      <h4>9. Modifications et contact</h4>
+      <p>Ces conditions peuvent évoluer ; la date de mise à jour ci-dessus fait foi. Pour toute question ou demande concernant tes données, ouvre une demande sur la page du projet : github.com/CTB97/budget/issues.</p>
+    </section></div>
     <div class="sp" data-s="sec" hidden><section class="cd">
       <div class="lbl" id="lkT"></div>
       <button class="sec" type="button" id="lkB">Activer le verrouillage</button>
@@ -413,6 +452,7 @@ html.locked body>*:not(#lock){visibility:hidden}
       <button class="sec" type="button" id="exp">Télécharger une sauvegarde</button>
       <label class="sec" style="display:grid;place-items:center;color:var(--ink);cursor:pointer;margin-bottom:0">Restaurer une sauvegarde<input type="file" id="imp" accept=".json,application/json" style="display:none"></label>
       <button class="sec" type="button" id="csv">Copier toutes les opérations (CSV)</button>
+      <button class="sec danger" type="button" id="wipe">Effacer les données de cet appareil</button>
     </section></div>
   </div>
   <div class="sf" id="sFoot" hidden>
@@ -869,7 +909,7 @@ function fillSet(){
 function openSet(s){setTab("set");if(s)setSet(s)}
 const recRow=x=>{const t=x&&x.type==="rev"?"rev":"dep",cs=t==="rev"?REV:DEP;return `<div class="rs" data-rid="${esc(x&&x.id||"")}" data-from="${esc(x&&x.from||"")}"><select data-rt aria-label="Type"><option value="dep"${t==="dep"?" selected":""}>Dépense</option><option value="rev"${t==="rev"?" selected":""}>Revenu</option></select><input data-rd inputmode="numeric" maxlength="2" placeholder="Jour" value="${x&&x.day||""}" aria-label="Jour du mois"><button type="button" class="xx" data-rx aria-label="Retirer">×</button><select data-rc aria-label="Catégorie">${cs.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ra inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant"><input class="hn" data-rn maxlength="40" placeholder="Note (ex. loyer, abonnement)" value="${esc(x&&x.note||"")}"></div>`};
 const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
-const STITLE={"":"Réglages",look:"Apparence",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",shr:"Budget partagé",rec:"Opérations récurrentes",sec:"Sécurité",data:"Sauvegarde et export"};
+const STITLE={"":"Réglages",legal:"Conditions",look:"Apparence",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",shr:"Budget partagé",rec:"Opérations récurrentes",sec:"Sécurité",data:"Sauvegarde et export"};
 function setRows(){
   const b=bud(ym(month)),ks=DEP.filter(k=>num(b[k])>0),tot=ks.reduce((a,k)=>a+num(b[k]),0),hb=(settings.habits||[]).length;
   $("#rCurS").textContent=settings.cur||"FCFA";
@@ -1075,6 +1115,11 @@ $("#fSet").addEventListener("submit",async e=>{
   try{await store.saveSettings(s);toast("Réglages enregistrés")}catch(er){fail(er)}
 });
 
+$("#wipe").onclick=()=>{
+  if(!confirm("Effacer toutes les données de cet appareil ? Fais d’abord une sauvegarde si tu en as besoin. Les données en ligne ne sont pas touchées."))return;
+  try{Object.keys(localStorage).filter(k=>k.startsWith("budget-")&&k!=="budget-theme").forEach(k=>localStorage.removeItem(k))}catch(e){}
+  location.reload();
+};
 $("#csv").onclick=async()=>{
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const rows=[["date","type","categorie","montant","note"],...[...txs].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(t=>[t.date,t.type==="rev"?"revenu":"dépense",t.cat,num(t.amt),t.note])];
@@ -1083,7 +1128,7 @@ $("#csv").onclick=async()=>{
 
 render();
 const localS=localStore();store=localS;store.start();
-window.__b={local:localS,status,openSet,fail,shared:false,
+window.__b={local:localS,status,openSet,fail,toast,shared:false,
   use(s){store=s;txs=[];settings={cur:"FCFA",budgets:{}};s.start()},
   setData(t,s){txs=t;if(s)settings=s;render()}};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -1105,7 +1150,7 @@ $("#imp").onchange=async e=>{
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocs,writeBatch,updateDoc,arrayUnion,arrayRemove,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const B=window.__b,$=s=>document.querySelector(s);
 const app=initializeApp({
@@ -1240,7 +1285,7 @@ onAuthStateChanged(auth,u=>{
   unsub.forEach(f=>f());unsub=[];
   if(profUnsub)profUnsub();profUnsub=null;if(hhUnsub)hhUnsub();hhUnsub=null;
   user=u;hhData=null;hid=null;active="";
-  $("#acc").disabled=false;
+  $("#acc").disabled=false;$("#acDel").hidden=!u;
   if(u){
     hid=ls("budget-hid-"+u.uid)||null;
     activate(u,hid);watchHH();
@@ -1261,6 +1306,29 @@ onAuthStateChanged(auth,u=>{
   }
   renderShare();
 });
+async function deleteAll(){
+  const u=user,uid=u.uid;
+  if(hid)await leaveHH();
+  const docs=(await getDocs(collection(db,"users",uid,"tx"))).docs;
+  for(let i=0;i<docs.length;i+=400){const b=writeBatch(db);docs.slice(i,i+400).forEach(d=>b.delete(doc(db,"users",uid,"tx",d.id)));await b.commit()}
+  await deleteDoc(sRef(uid));await deleteDoc(profRef(uid));
+  ls("budget-hid-"+uid,"");try{localStorage.removeItem("budget-mig-"+uid);localStorage.removeItem("budget-hid-"+uid)}catch(e){}
+  let accountGone=true;
+  try{await deleteUser(u)}catch(e){accountGone=false}
+  if(accountGone===false)await signOut(auth);
+  return accountGone;
+}
+$("#acDel").onclick=async()=>{
+  if(!user)return;
+  if(!confirm("Supprimer toutes tes données en ligne (opérations, budgets, dettes, objectifs, réglages) ? Cette action est définitive. Les données de cet appareil sont conservées."))return;
+  const btn=$("#acDel");btn.disabled=true;
+  try{
+    const gone=await deleteAll();
+    $("#sErr").textContent="";
+    B.toast&&B.toast(gone?"Données et compte supprimés":"Données en ligne supprimées");
+  }catch(e){$("#accT").textContent="Suppression impossible ("+((e&&e.code)||"erreur")+"). Réessaie.";}
+  btn.disabled=false;
+};
 $("#acc").onclick=async()=>{
   try{user?await signOut(auth):await signInWithPopup(auth,new GoogleAuthProvider())}
   catch(e){$("#sErr").textContent="Connexion impossible ("+(e.code||"erreur")+")."}
