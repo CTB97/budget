@@ -113,7 +113,9 @@ html.locked body>*:not(#lock){visibility:hidden}
 .flt .row2 select{margin-bottom:10px}
 label.ck2{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:var(--ink);font-size:15px;cursor:pointer}
 label.ck2 input{width:22px;height:22px;margin:0}
-.sh.set{padding:0;display:flex;flex-direction:column;height:100dvh;max-height:100dvh;max-width:560px;border-radius:0;border:0}
+#ovSet{bottom:calc(72px + env(safe-area-inset-bottom))}
+body.setopen .tabs{z-index:12}
+.sh.set{padding:0;display:flex;flex-direction:column;height:100%;max-height:100%;max-width:560px;border-radius:0;border:0}
 .sh-h{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) max(5vw,18px) 12px;border-bottom:1px solid var(--line)}
 .sh-h h3{margin:0}
 .hl{display:flex;align-items:center;gap:10px}
@@ -475,7 +477,7 @@ function openSet(){
   $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";$("#sBudL").textContent="Budget mensuel par catégorie, à partir de "+mname(month)+" (laisser vide = pas de limite)";
   $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(bud(ym(month))[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
   $("#sHab").innerHTML=(settings.habits||[]).map(habRow).join("");lockUI();
-  setSet("");$("#ovSet").classList.add("on");
+  setSet("");$("#ovSet").classList.add("on");document.body.classList.add("setopen");syncTabs();
 }
 const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
 const STITLE={"":"Réglages",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",sec:"Sécurité",data:"Sauvegarde et export"};
@@ -492,15 +494,16 @@ function setSet(s){
   $("#sFoot").hidden=!["cur","bud","hab"].includes(s);$("#sErr").textContent="";
   $("#sbody").scrollTop=0;if(!s)setRows();
 }
-const close=()=>document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
+const close=()=>{document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));document.body.classList.remove("setopen");syncTabs()};
 
 $("#eye").onclick=()=>{hideAmt=!hideAmt;try{localStorage.setItem("budget-hide",hideAmt?"1":"0")}catch(e){}render()};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setSet(b.dataset.go));
 $("#sBack").onclick=()=>setSet("");
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#next").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
-$("#add").onclick=()=>openTx();
-function setTab(t){document.body.dataset.tab=t;document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});scrollTo(0,0)}
+$("#add").onclick=()=>{close();openTx()};
+function syncTabs(){const so=document.body.classList.contains("setopen");document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=!so&&b.dataset.t===document.body.dataset.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("#tSet").classList.toggle("on",so)}
+function setTab(t){close();document.body.dataset.tab=t;syncTabs();scrollTo(0,0)}
 document.querySelectorAll(".tb[data-t]").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $("#tSet").onclick=()=>openSet();
 $("#openSet").onclick=openSet;
