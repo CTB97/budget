@@ -67,6 +67,18 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .hm .t{flex:1;text-transform:capitalize}.hm .t small{display:block;color:var(--mute);font-size:14px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm .a{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sky)}.hm .a.n{color:var(--pink)}
 .hm.cur .t{color:var(--sky)}
+.hab{margin-top:22px;padding:16px;border-radius:16px;background:var(--card)}
+.hab h2{font-size:18px;margin:0 0 4px}
+.hr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+label.ck{flex:1;display:flex;gap:12px;align-items:center;margin:0;color:var(--ink);font-size:16px;cursor:pointer}
+label.ck input{width:24px;height:24px;margin:0;flex:none}
+label.ck small{display:block;color:var(--mute);font-size:14px}
+.hamt{width:120px;height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);text-align:right;font-size:16px}
+.ha{margin-top:12px}
+.hs{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;margin-bottom:12px}
+.hs select,.hs input{height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);font-size:16px;width:100%}
+.hs .hn{grid-column:1/3}
+.hs .xx{height:44px;border:0;background:none;color:var(--mute);font-size:22px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));background:var(--pink);color:#fff;border:0;border-radius:30px;padding:0 28px;height:56px;font-weight:700;font-size:17px;box-shadow:0 10px 28px rgba(0,0,0,.4);z-index:5}
 .ov{position:fixed;inset:0;background:rgba(3,12,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .ov.on{display:flex}
@@ -110,6 +122,7 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
       <div><span class="lbl"><span class="dot" style="background:var(--pink)"></span>Dépenses</span><b id="dep">0</b></div>
     </div>
   </section>
+  <div id="hab"></div>
 </div>
 
 <section class="band d"><div class="wrap">
@@ -147,6 +160,9 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
   <label>Monnaie affichée<input id="sCur" maxlength="8"></label>
   <div class="lbl" style="margin:6px 0 6px">Budget mensuel par catégorie (laisser vide = pas de limite)</div>
   <div id="sBud"></div>
+  <div class="lbl" style="margin:18px 0 6px">Dépenses habituelles : l’app te demande de les confirmer chaque soir (dès 18 h)</div>
+  <div id="sHab"></div>
+  <button class="sec" type="button" id="habAdd" style="margin-top:0;margin-bottom:12px">+ Ajouter une habituelle</button>
   <div class="err" id="sErr"></div>
   <button class="ok" type="submit">Enregistrer les réglages</button>
   <button class="sec" type="button" id="exp">Télécharger une sauvegarde</button>
@@ -171,6 +187,7 @@ const nf=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
 const fmt=n=>nf.format(Math.round(n));
 const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 const today=()=>{const d=new Date();return ym(d)+"-"+String(d.getDate()).padStart(2,"0")};
+const ds=d=>ym(d)+"-"+String(d.getDate()).padStart(2,"0");
 const status=t=>{$("#status").textContent=t};
 const num=v=>{const n=parseFloat(String(v).replace(/[\s  ]/g,"").replace(",","."));return isFinite(n)?n:0};
 
@@ -216,6 +233,31 @@ function render(){
     html+=`<div class="tx"><button class="m" data-e="${esc(t.id)}"><span class="t">${esc(t.cat)}${t.note?`<small>${esc(t.note)}</small>`:""}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button><button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button></div>`;
   }
   $("#list").innerHTML=html||`<div class="empty-s">Aucune opération pour ce mois.</div>`;
+  renderHab();
+}
+
+function pendingDays(){
+  const hb=settings.habits||[];if(!hb.length)return[];
+  const done=settings.habDone||[],from=settings.habFrom||today(),now=new Date(),out=[];
+  for(let i=6;i>=0;i--){
+    const k=ds(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i));
+    if(k<from||done.includes(k))continue;
+    if(i===0&&now.getHours()<18)continue;
+    out.push(k);
+  }
+  return out;
+}
+function renderHab(){
+  const box=$("#hab"),p=pendingDays(),hb=settings.habits||[];
+  const sig=p.length?p[0]+"|"+p.length+"|"+JSON.stringify(hb)+"|"+(settings.cur||""):"";
+  if(box.dataset.sig===sig)return;
+  box.dataset.sig=sig;
+  if(!p.length){box.innerHTML="";return}
+  const k=p[0],lab=new Date(k+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  box.innerHTML=`<div class="hab" data-day="${k}"><h2>Confirmer : ${esc(lab)}</h2><div class="lbl">Coche ce que tu as dépensé et corrige le montant si besoin.</div>`
+    +hb.map((x,i)=>`<div class="hr"><label class="ck"><input type="checkbox" checked data-i="${i}"><span>${esc(x.cat)}${x.note?`<small>${esc(x.note)}</small>`:""}</span></label><input class="hamt" inputmode="decimal" data-a="${i}" value="${num(x.amt)||""}" aria-label="Montant ${esc(x.cat)}"></div>`).join("")
+    +`<div class="ha"><button class="ok" type="button" id="habOk">Valider</button><button class="sec" type="button" id="habSkip">Rien à ajouter ce jour-là</button></div>`
+    +(p.length>1?`<div class="note">${p.length-1} autre(s) jour(s) à confirmer ensuite.</div>`:"")+`</div>`;
 }
 
 function localStore(){
@@ -244,8 +286,10 @@ function openTx(t){
 function openSet(){
   $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";
   $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${num(settings.budgets[k])||""}" aria-label="Budget ${esc(k)}"></div>`).join("");
+  $("#sHab").innerHTML=(settings.habits||[]).map(habRow).join("");
   $("#ovSet").classList.add("on");
 }
+const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${x&&num(x.amt)||""}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
 const close=()=>document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
 
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
@@ -258,6 +302,28 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
+$("#habAdd").onclick=()=>$("#sHab").insertAdjacentHTML("beforeend",habRow());
+$("#sHab").addEventListener("click",e=>{const x=e.target.closest("[data-hx]");if(x)x.closest(".hs").remove()});
+$("#hab").addEventListener("click",async e=>{
+  const box=e.target.closest(".hab");if(!box||!store)return;
+  const id=e.target.id;if(id!=="habOk"&&id!=="habSkip")return;
+  const k=box.dataset.day;
+  try{
+    if(id==="habOk"){
+      let n=0;
+      for(const cb of box.querySelectorAll("input[type=checkbox]")){
+        if(!cb.checked)continue;
+        const x=settings.habits[+cb.dataset.i],amt=num(box.querySelector(`[data-a="${cb.dataset.i}"]`).value);
+        if(!x||!(amt>0))continue;
+        await store.put(store.newId(),{type:"dep",amt,cat:x.cat,date:k,note:x.note||"",ts:Date.now()+n});n++;
+      }
+      toast(n+" dépense"+(n>1?"s":"")+" ajoutée"+(n>1?"s":""));
+    }
+    await store.saveSettings({...settings,habDone:[...(settings.habDone||[]),k].sort().slice(-60)});
+  }catch(er){fail(er)}
+});
+setInterval(()=>{if(store)renderHab()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store)renderHab()});
 $("#hist").addEventListener("click",e=>{
   const h=e.target.closest("[data-m]");if(!h)return;
   const[y,m]=h.dataset.m.split("-");month.setFullYear(+y,+m-1,1);render();scrollTo({top:0,behavior:"smooth"});
@@ -284,7 +350,8 @@ $("#fTx").addEventListener("submit",async e=>{
 $("#fSet").addEventListener("submit",async e=>{
   e.preventDefault();if(!store)return;
   const budgets={};document.querySelectorAll("#sBud input").forEach(i=>{const v=num(i.value);if(v>0)budgets[DEP[+i.dataset.k]]=v});
-  const s={cur:$("#sCur").value.trim()||"FCFA",budgets};close();
+  const habits=[...document.querySelectorAll("#sHab .hs")].map(r=>({id:"h"+Math.random().toString(36).slice(2,8),cat:r.querySelector("[data-hc]").value,amt:num(r.querySelector("[data-ha]").value),note:r.querySelector("[data-hn]").value.trim()})).filter(x=>x.amt>0);
+  const s={...settings,cur:$("#sCur").value.trim()||"FCFA",budgets,habits,habDone:settings.habDone||[],habFrom:settings.habFrom||(habits.length?today():"")};close();
   try{await store.saveSettings(s);toast("Réglages enregistrés")}catch(er){fail(er)}
 });
 
@@ -310,7 +377,7 @@ $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
     for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now()})}
-    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{}});
+    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
@@ -340,7 +407,7 @@ function cloudStore(uid){
   return{
     start(){
       unsub.push(onSnapshot(col,snap=>{t=snap.docs.map(d=>({...d.data(),id:d.id}));push()},e=>B.status("Synchronisation impossible ("+e.code+")")));
-      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{}};push()}));
+      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{},habits:v.habits||[],habDone:v.habDone||[],habFrom:v.habFrom||""};push()}));
     },
     put:async(id,x)=>{setDoc(doc(col,id),x).catch(B.fail)},
     del:async id=>{deleteDoc(doc(col,id)).catch(B.fail)},
