@@ -181,6 +181,44 @@ label.ck small{display:block;color:var(--mute);font-size:13px}
 .rs [data-rd]{text-align:center}
 .rs .hn{grid-column:1/-1}
 .rs .xx{height:46px;border:0;background:none;color:var(--mute);font-size:22px}
+/* Suivi : dettes et objectifs */
+.trk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tk{text-align:left;padding:14px 16px;border-radius:20px;background:var(--s1);border:1px solid var(--line);color:var(--ink);display:block}
+.tk:active{background:var(--card)}
+.tk .lbl{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.tk .lbl svg{width:16px;height:16px;fill:none;stroke:var(--sky);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk b{display:block;font-size:19px;margin:6px 0 2px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk small{color:var(--mute);font-size:12.5px;display:block}
+.tk .bar{height:6px;margin-top:8px}
+.tk .bar i{background:linear-gradient(90deg,#7cc8ff,#4aa8f0)}
+.late{color:var(--pink)}
+.dsum{padding:18px;border-radius:var(--r);background:linear-gradient(165deg,var(--card),var(--s1));border:1px solid var(--line);margin:14px 0}
+.dsum b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;margin:4px 0;font-variant-numeric:tabular-nums}
+.dsum.in b{color:var(--sky)}.dsum.out b{color:var(--pink)}
+.dsum small{color:var(--mute)}
+.dr{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px 12px 0;min-height:66px;color:var(--ink)}
+.dr:last-child{border:0}
+.dav{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;text-transform:uppercase}
+.dr .t{flex:1;font-weight:600}.dr .t small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.dr .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grp.dim{opacity:.55}
+.gc{padding:16px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);margin-bottom:12px}
+.gh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.gtx{flex:1}.gtx b{display:block;font-size:17px}.gtx small{color:var(--mute);font-size:13px}
+.gm{width:40px;height:40px;border:0;background:var(--fill);border-radius:50%;font-size:20px;line-height:1}
+.gnum{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.gnum b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gnum span{color:var(--mute);font-size:14px}
+.gnum i{margin-left:auto;font-style:normal;font-weight:700;color:var(--sky)}
+.gc .bar{height:10px}.gc .bar i{background:linear-gradient(90deg,#7cc8ff,#4aa8f0)}
+.gc.done .bar i{background:linear-gradient(90deg,#5fe3bd,#34c79a)}.gc.done .gnum i{color:#34c79a}
+.gd{margin-top:14px}
+.pgadd{margin-top:18px}
+.sec.danger{color:var(--pink);border-color:rgba(255,92,138,.35)}
+#thSeg{grid-template-columns:repeat(3,1fr)}
+#dSeg{margin-bottom:0}
+body[data-tab=debts] .top,body[data-tab=debts] .status,body[data-tab=goals] .top,body[data-tab=goals] .status{display:none}
+body[data-tab=debts] .tp[data-p=debts],body[data-tab=goals] .tp[data-p=goals]{display:block}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -290,6 +328,7 @@ html.locked body>*:not(#lock){visibility:hidden}
   <div id="ins" class="tp" data-p="home"></div>
   <div id="hab" class="tp" data-p="home"></div>
   <div id="rec" class="tp" data-p="home"></div>
+  <div id="trk" class="tp" data-p="home"></div>
 </div>
 
 <section class="band tp" data-p="home"><div class="wrap">
@@ -378,6 +417,20 @@ html.locked body>*:not(#lock){visibility:hidden}
   </div>
 </div></form>
 
+<section class="tp" data-p="debts"><div class="wrap">
+  <div class="pg-h"><button type="button" class="ib" data-back aria-label="Retour">‹</button><h1>Dettes et prêts</h1></div>
+  <div class="sg" id="dSeg"><button type="button" data-dd="in">On me doit</button><button type="button" data-dd="out">Je dois</button></div>
+  <div id="dSum"></div>
+  <div id="dList"></div>
+  <button class="ok pgadd" type="button" id="dAdd">+ Ajouter</button>
+</div></section>
+
+<section class="tp" data-p="goals"><div class="wrap">
+  <div class="pg-h"><button type="button" class="ib" data-back aria-label="Retour">‹</button><h1>Objectifs d’épargne</h1></div>
+  <div id="gList"></div>
+  <button class="ok pgadd" type="button" id="gAdd">+ Nouvel objectif</button>
+</div></section>
+
 <nav class="tabs" aria-label="Navigation">
   <button class="tb on" type="button" data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
   <button class="tb" type="button" data-t="ops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Opérations</button>
@@ -408,6 +461,44 @@ html.locked body>*:not(#lock){visibility:hidden}
   <button class="sec" type="button" id="aSame">Reconduire à l’identique (sans rien changer)</button>
   <button class="sec" type="button" id="aReal">Reprendre les dépenses du mois comme limites</button>
   <button class="ok" type="submit" id="aOk" style="margin-top:12px">Enregistrer</button>
+</form></div>
+
+<div class="ov" id="ovDebt"><form class="sh" id="fDebt" novalidate>
+  <h3><span id="dTitle">Nouvelle dette</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <div class="sg" id="dtSeg"><button type="button" data-dt="in">On me doit</button><button type="button" data-dt="out">Je dois</button></div>
+  <label>Nom de la personne<input id="dWho" maxlength="40" placeholder="ex. Moussa" autocomplete="off"></label>
+  <label class="amt">Montant (<span id="dCur">FCFA</span>)<input id="dAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <div class="row2">
+    <label>Déjà remboursé<input id="dPaid" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <label>Échéance<input id="dDue" type="date"></label>
+  </div>
+  <label>Note (facultatif)<input id="dNote" maxlength="80" placeholder="ex. prêt pour le loyer"></label>
+  <div class="err" id="dErr"></div>
+  <button class="ok" type="submit">Enregistrer</button>
+  <button class="sec" type="button" id="dSolve" hidden>Marquer comme soldé</button>
+  <button class="sec danger" type="button" id="dDel" hidden>Supprimer</button>
+</form></div>
+
+<div class="ov" id="ovGoal"><form class="sh" id="fGoal" novalidate>
+  <h3><span id="gTitle">Nouvel objectif</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <label>Nom de l’objectif<input id="gName" maxlength="40" placeholder="ex. Voyage, fonds d’urgence" autocomplete="off"></label>
+  <label class="amt">Montant visé (<span id="gCur">FCFA</span>)<input id="gTarget" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <div class="row2">
+    <label>Déjà épargné<input id="gSaved" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <label>Date limite<input id="gDue" type="date"></label>
+  </div>
+  <div class="err" id="gErr"></div>
+  <button class="ok" type="submit">Enregistrer</button>
+  <button class="sec danger" type="button" id="gDel" hidden>Supprimer l’objectif</button>
+</form></div>
+
+<div class="ov" id="ovDep"><form class="sh" id="fDep" novalidate>
+  <h3><span id="pTitle">Épargne</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <div class="sg" id="pSeg"><button type="button" data-pt="add">Ajouter</button><button type="button" data-pt="sub">Retirer</button></div>
+  <label class="amt">Montant (<span id="pCur">FCFA</span>)<input id="pAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <label class="ck2" id="pTxL"><input type="checkbox" id="pTx" checked> Enregistrer aussi comme dépense « Épargne »</label>
+  <div class="err" id="pErr"></div>
+  <button class="ok" type="submit">Valider</button>
 </form></div>
 
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB" type="button">Annuler</button></div>
@@ -524,6 +615,8 @@ function render(){
   renderHab();
   renderRec();
   renderIns(m,list,rev,dep,by,b);
+  renderTrk();
+  {const tb=document.body.dataset.tab;if(tb==="debts")renderDebts();else if(tb==="goals")renderGoals()}
   if(document.body.dataset.tab==="set"&&$("#sBack").hidden)setRows();
 }
 
@@ -625,6 +718,119 @@ function renderHab(){
     +(p.length>1?`<div class="note">${p.length-1} autre(s) jour(s) à confirmer ensuite.</div>`:"")+`</div>`;
 }
 
+/* ---- Dettes et prêts / objectifs d'épargne ---- */
+const uidg=()=>Math.random().toString(36).slice(2,9);
+const debts=()=>settings.debts||[],goals=()=>settings.goals||[];
+const rem=d=>Math.max(0,num(d.amt)-num(d.paid));
+const dayDiff=s=>Math.round((new Date(s+"T12:00")-new Date(today()+"T12:00"))/864e5);
+const dateFr=s=>new Date(s+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
+const AVC=["#7cc8ff","#ff7aa2","#ffd166","#5fe3bd","#b794f6","#ffa94d","#f783ac"];
+const avc=n=>AVC[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+let dDir="in",dType="in",dEdit=null,gEdit=null,pGoal=null,pMode="add";
+async function saveSet(patch){if(!store)return;try{await store.saveSettings({...settings,...patch})}catch(er){fail(er)}}
+function dueText(d){
+  if(!d.due||rem(d)<=0)return"";
+  const n=dayDiff(d.due);
+  return n<0?`<span class="late">en retard de ${-n} j</span>`:n===0?`<span class="late">échéance aujourd’hui</span>`:`échéance dans ${n} j`;
+}
+function renderDebts(){
+  const cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
+  document.querySelectorAll("#dSeg button").forEach(b=>b.classList.toggle("on",b.dataset.dd===dDir));
+  const mine=debts().filter(d=>d.dir===dDir);
+  const open=mine.filter(d=>rem(d)>0).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")),done=mine.filter(d=>rem(d)<=0);
+  const tot=open.reduce((a,d)=>a+rem(d),0);
+  $("#dSum").innerHTML=`<div class="dsum ${dDir}"><span class="lbl">${dDir==="in"?"Total à recevoir":"Total à rembourser"}</span><b>${M(tot)} ${cur}</b><small>${open.length} en cours</small></div>`;
+  const row=d=>{const parts=[d.note?esc(d.note):"",num(d.paid)>0&&rem(d)>0?(hideAmt?"":fmt(num(d.paid))+" déjà réglé sur "+fmt(num(d.amt))):"",dueText(d)].filter(Boolean).join(" · ");
+    return `<button class="dr" type="button" data-di="${esc(d.id)}"><span class="dav" style="background:${avc(d.who)}30;color:${avc(d.who)}">${esc([...String(d.who)][0]||"?")}</span><span class="t">${esc(d.who)}${parts?`<small>${parts}</small>`:""}</span><span class="a">${rem(d)>0?M(rem(d)):"Soldé"}</span></button>`};
+  $("#dList").innerHTML=(open.length?`<div class="grp">${open.map(row).join("")}</div>`:`<div class="empty-s">${dDir==="in"?"Personne ne te doit d’argent.":"Tu ne dois rien pour le moment."}</div>`)
+    +(done.length?`<div class="day"><span>Soldées</span><span></span></div><div class="grp dim">${done.map(row).join("")}</div>`:"");
+}
+function openDebt(d){
+  dEdit=d||null;dType=d?d.dir:dDir;
+  $("#dTitle").textContent=d?"Modifier":"Nouvelle dette";$("#dCur").textContent=settings.cur||"FCFA";
+  $("#dWho").value=d?d.who:"";$("#dAmt").value=d?grp(num(d.amt)):"";$("#dPaid").value=d&&num(d.paid)?grp(num(d.paid)):"";
+  $("#dDue").value=d?d.due||"":"";$("#dNote").value=d?d.note||"":"";$("#dErr").textContent="";
+  $("#dSolve").hidden=!d||rem(d)<=0;$("#dDel").hidden=!d;
+  document.querySelectorAll("#dtSeg button").forEach(b=>b.classList.toggle("on",b.dataset.dt===dType));
+  $("#ovDebt").classList.add("on");setTimeout(()=>{if(!d)$("#dWho").focus()},50);
+}
+function renderGoals(){
+  const cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
+  const gl=goals();
+  $("#gList").innerHTML=gl.length?gl.map(g=>{
+    const t=num(g.target),s=num(g.saved),pc=t>0?Math.min(100,s/t*100):0,miss=Math.max(0,t-s);
+    let hint="";
+    if(miss<=0)hint="Objectif atteint ✓";
+    else if(g.due){const days=dayDiff(g.due);hint=days<=0?"Date limite dépassée":(hideAmt?"":"≈ "+fmt(miss/Math.max(1,Math.ceil(days/30)))+" "+(settings.cur||"FCFA")+" par mois · ")+"jusqu’au "+dateFr(g.due)}
+    else hint=hideAmt?"":"Il manque "+fmt(miss)+" "+(settings.cur||"FCFA");
+    return `<div class="gc${miss<=0?" done":""}"><div class="gh">${ico("Épargne")}<div class="gtx"><b>${esc(g.name)}</b><small>${hint}</small></div><button class="gm" type="button" data-ge="${esc(g.id)}" aria-label="Modifier">⋯</button></div><div class="gnum"><b>${M(s)}</b><span>/ ${M(t)} ${cur}</span><i>${Math.round(pc)} %</i></div><div class="bar"><i style="width:${pc}%"></i></div><button class="sec gd" type="button" data-gd="${esc(g.id)}">Ajouter ou retirer</button></div>`}).join(""):`<div class="empty-s">Aucun objectif pour l’instant. Crée ton premier projet d’épargne.</div>`;
+}
+function renderTrk(){
+  const dl=debts().filter(d=>rem(d)>0),sIn=dl.filter(d=>d.dir==="in").reduce((a,d)=>a+rem(d),0),sOut=dl.filter(d=>d.dir==="out").reduce((a,d)=>a+rem(d),0);
+  const late=dl.filter(d=>d.due&&d.due<today()).length,gl=goals(),tt=gl.reduce((a,g)=>a+num(g.target),0),ts=gl.reduce((a,g)=>a+Math.min(num(g.saved),num(g.target)),0);
+  const pc=tt>0?Math.round(ts/tt*100):0,M=v=>hideAmt?MASK:fmt(v),cur=esc(settings.cur||"FCFA");
+  const IDEBT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>',IGOAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
+  $("#trk").innerHTML=`<div class="trk"><button type="button" class="tk" data-go2="debts"><span class="lbl">${IDEBT}Dettes</span>`
+    +(dl.length?`<b>${M(sIn)} ${cur}</b><small>${sOut>0?"Tu dois "+M(sOut):"on te doit"}${late?` · <span class="late">${late} en retard</span>`:""}</small>`:`<b>Aucune</b><small>Suivre prêts et dettes</small>`)
+    +`</button><button type="button" class="tk" data-go2="goals"><span class="lbl">${IGOAL}Objectifs</span>`
+    +(gl.length?`<b>${pc} %</b><small>${gl.length} objectif${gl.length>1?"s":""}</small><div class="bar"><i style="width:${pc}%"></i></div>`:`<b>Aucun</b><small>Épargner pour un projet</small>`)+`</button></div>`;
+}
+$("#trk").addEventListener("click",e=>{const b=e.target.closest("[data-go2]");if(b)setTab(b.dataset.go2)});
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setTab("home"));
+document.querySelectorAll("#dSeg button").forEach(b=>b.onclick=()=>{dDir=b.dataset.dd;renderDebts()});
+document.querySelectorAll("#dtSeg button").forEach(b=>b.onclick=()=>{dType=b.dataset.dt;document.querySelectorAll("#dtSeg button").forEach(x=>x.classList.toggle("on",x===b))});
+$("#dAdd").onclick=()=>openDebt();
+$("#dList").addEventListener("click",e=>{const r=e.target.closest("[data-di]");if(!r)return;const d=debts().find(x=>x.id===r.dataset.di);if(d)openDebt(d)});
+$("#fDebt").addEventListener("submit",async e=>{
+  e.preventDefault();if(!store)return;
+  const who=$("#dWho").value.trim(),amt=num($("#dAmt").value),paid=Math.min(Math.max(0,num($("#dPaid").value)),amt);
+  if(!who){$("#dErr").textContent="Indique le nom de la personne.";return}
+  if(!(amt>0)){$("#dErr").textContent="Indique un montant supérieur à 0.";return}
+  const it={id:dEdit?dEdit.id:uidg(),dir:dType,who,amt,paid,due:$("#dDue").value||"",note:$("#dNote").value.trim(),created:dEdit?dEdit.created:today()};
+  const list=dEdit?debts().map(x=>x.id===it.id?it:x):[...debts(),it];
+  close();dDir=dType;saveSet({debts:list});toast(dEdit?"Modifié":"Ajouté");
+});
+$("#dSolve").onclick=()=>{if(!dEdit)return;const it={...dEdit,paid:num(dEdit.amt)};close();saveSet({debts:debts().map(x=>x.id===it.id?it:x)});toast("Marqué comme soldé")};
+$("#dDel").onclick=()=>{if(!dEdit)return;const prev=debts();close();saveSet({debts:prev.filter(x=>x.id!==dEdit.id)});toast("Supprimé",()=>saveSet({debts:prev}))};
+function openGoal(g){
+  gEdit=g||null;$("#gTitle").textContent=g?"Modifier l’objectif":"Nouvel objectif";$("#gCur").textContent=settings.cur||"FCFA";
+  $("#gName").value=g?g.name:"";$("#gTarget").value=g?grp(num(g.target)):"";$("#gSaved").value=g&&num(g.saved)?grp(num(g.saved)):"";$("#gDue").value=g?g.due||"":"";
+  $("#gErr").textContent="";$("#gDel").hidden=!g;$("#ovGoal").classList.add("on");setTimeout(()=>{if(!g)$("#gName").focus()},50);
+}
+$("#gAdd").onclick=()=>openGoal();
+$("#gList").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-ge]"),dp=e.target.closest("[data-gd]");
+  if(ed){const g=goals().find(x=>x.id===ed.dataset.ge);if(g)openGoal(g)}
+  else if(dp){const g=goals().find(x=>x.id===dp.dataset.gd);if(g)openDep(g)}
+});
+$("#fGoal").addEventListener("submit",e=>{
+  e.preventDefault();if(!store)return;
+  const name=$("#gName").value.trim(),target=num($("#gTarget").value),saved=Math.max(0,num($("#gSaved").value));
+  if(!name){$("#gErr").textContent="Donne un nom à l’objectif.";return}
+  if(!(target>0)){$("#gErr").textContent="Indique un montant visé supérieur à 0.";return}
+  const it={id:gEdit?gEdit.id:uidg(),name,target,saved,due:$("#gDue").value||""};
+  close();saveSet({goals:gEdit?goals().map(x=>x.id===it.id?it:x):[...goals(),it]});toast(gEdit?"Objectif modifié":"Objectif créé");
+});
+$("#gDel").onclick=()=>{if(!gEdit)return;const prev=goals();close();saveSet({goals:prev.filter(x=>x.id!==gEdit.id)});toast("Objectif supprimé",()=>saveSet({goals:prev}))};
+function openDep(g){
+  pGoal=g.id;pMode="add";$("#pTitle").textContent=g.name;$("#pCur").textContent=settings.cur||"FCFA";$("#pAmt").value="";$("#pErr").textContent="";$("#pTx").checked=true;
+  const sync=()=>{document.querySelectorAll("#pSeg button").forEach(b=>b.classList.toggle("on",b.dataset.pt===pMode));$("#pTxL").style.display=pMode==="add"?"":"none"};
+  openDep.sync=sync;sync();$("#ovDep").classList.add("on");setTimeout(()=>$("#pAmt").focus(),50);
+}
+document.querySelectorAll("#pSeg button").forEach(b=>b.onclick=()=>{pMode=b.dataset.pt;openDep.sync&&openDep.sync()});
+$("#fDep").addEventListener("submit",async e=>{
+  e.preventDefault();if(!store)return;
+  const g=goals().find(x=>x.id===pGoal);if(!g)return;
+  const amt=num($("#pAmt").value);if(!(amt>0)){$("#pErr").textContent="Indique un montant supérieur à 0.";return}
+  const saved=Math.max(0,num(g.saved)+(pMode==="add"?amt:-amt)),asTx=pMode==="add"&&$("#pTx").checked;
+  close();
+  try{
+    if(asTx)await store.put(store.newId(),{type:"dep",amt,cat:"Épargne",date:today(),note:"Objectif : "+g.name,ts:Date.now()});
+    await store.saveSettings({...settings,goals:goals().map(x=>x.id===g.id?{...x,saved}:x)});
+    toast(pMode==="add"?"Épargne ajoutée":"Retrait enregistré");
+  }catch(er){fail(er)}
+});
+
 function localStore(){
   const K="budget-v1";let d={tx:{},settings:null};
   try{d=JSON.parse(localStorage.getItem(K))||d}catch(e){}
@@ -703,8 +909,8 @@ applyTheme(themePref());
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#next").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
 $("#add").onclick=()=>{close();openTx()};
-function syncTabs(){document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=b.dataset.t===document.body.dataset.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
-function setTab(t){close();document.body.dataset.tab=t;syncTabs();if(t==="set"){fillSet();setSet("")}scrollTo(0,0)}
+function syncTabs(){const ct=document.body.dataset.tab,hl=(ct==="debts"||ct==="goals")?"home":ct;document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=b.dataset.t===hl;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+function setTab(t){close();document.body.dataset.tab=t;syncTabs();if(t==="set"){fillSet();setSet("")}if(t==="debts")renderDebts();if(t==="goals")renderGoals();scrollTo(0,0)}
 document.querySelectorAll(".tb[data-t]").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $("#openSet").onclick=()=>openSet("bud");
 $("#bPrev").onclick=()=>{month.setMonth(month.getMonth()-1);render();fillBud()};
@@ -715,7 +921,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
-document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra]")){const v=grp(t.value);if(v!==t.value)t.value=v}});
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt")){const v=grp(t.value);if(v!==t.value)t.value=v}});
 const LK="budget-lock";
 const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -887,7 +1093,7 @@ $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
     for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now()})}
-    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
+    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
@@ -917,7 +1123,7 @@ function cloudStore(uid){
   return{
     start(){
       unsub.push(onSnapshot(col,snap=>{t=snap.docs.map(d=>({...d.data(),id:d.id}));push()},e=>B.status("Synchronisation impossible ("+e.code+")")));
-      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{},budgetsByMonth:v.budgetsByMonth||{},recurring:v.recurring||[],recDone:v.recDone||[],habits:v.habits||[],habDone:v.habDone||[],habFrom:v.habFrom||""};push()}));
+      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{},budgetsByMonth:v.budgetsByMonth||{},recurring:v.recurring||[],debts:v.debts||[],goals:v.goals||[],recDone:v.recDone||[],habits:v.habits||[],habDone:v.habDone||[],habFrom:v.habFrom||""};push()}));
     },
     put:async(id,x)=>{setDoc(doc(col,id),x).catch(B.fail)},
     del:async id=>{deleteDoc(doc(col,id)).catch(B.fail)},
