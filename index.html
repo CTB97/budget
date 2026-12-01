@@ -74,6 +74,11 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .bt .bar i{background:var(--sky);border-radius:4px}
 .bt.over .bar i,.bt.over .rs{color:var(--pink);background:var(--pink)}
 .bt.over .rs{background:none}
+.nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--pink);margin-bottom:12px;font-size:15px}
+.nudge button{border:0;border-radius:10px;background:var(--pink);color:#fff;font-weight:700;height:40px;padding:0 14px;white-space:nowrap}
+.ar{padding:8px 0;border-bottom:1px solid var(--line)}
+.ar input{display:block;width:100%;height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);text-align:right;font-size:16px}
+.hb{display:flex;gap:4px;align-items:baseline}
 .hab{margin-top:22px;padding:16px;border-radius:16px;background:var(--card)}
 .hab h2{font-size:18px;margin:0 0 4px}
 .hr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -133,7 +138,8 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 </div>
 
 <section class="band d"><div class="wrap">
-  <h2>Budgets par catégorie <button id="openSet">Régler</button></h2>
+  <h2>Budgets par catégorie <span class="hb"><button id="openAdj">Réajuster</button><button id="openSet">Régler</button></span></h2>
+  <div id="adjN"></div>
   <div id="btot"></div>
   <div id="cats"></div>
 </div></section>
@@ -166,7 +172,7 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 <div class="ov" id="ovSet"><form class="sh" id="fSet" novalidate>
   <h3>Réglages<button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
   <label>Monnaie affichée<input id="sCur" maxlength="8"></label>
-  <div class="lbl" style="margin:6px 0 6px">Budget mensuel par catégorie (laisser vide = pas de limite)</div>
+  <div class="lbl" id="sBudL" style="margin:6px 0 6px">Budget mensuel par catégorie (laisser vide = pas de limite)</div>
   <div id="sBud"></div>
   <div class="lbl" style="margin:18px 0 6px">Dépenses habituelles : l’app te demande de les confirmer chaque soir (dès 18 h)</div>
   <div id="sHab"></div>
@@ -179,6 +185,14 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
   <button class="sec" type="button" id="csv">Copier toutes les opérations (CSV)</button>
   <div class="lbl" style="margin-top:18px" id="accT">Compte : connexion indisponible pour le moment.</div>
   <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
+</form></div>
+
+<div class="ov" id="ovAdj"><form class="sh" id="fAdj" novalidate>
+  <h3>Réajuster le budget<button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <div class="lbl" id="aSub" style="margin-bottom:10px"></div>
+  <div id="aBud"></div>
+  <button class="sec" type="button" id="aReal">Reprendre les dépenses du mois comme limites</button>
+  <button class="ok" type="submit" id="aOk" style="margin-top:12px">Enregistrer</button>
 </form></div>
 
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB" type="button">Annuler</button></div>
@@ -197,6 +211,8 @@ const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 const today=()=>{const d=new Date();return ym(d)+"-"+String(d.getDate()).padStart(2,"0")};
 const ds=d=>ym(d)+"-"+String(d.getDate()).padStart(2,"0");
 const grp=s=>{s=String(s).replace(/[^\d.,]/g,"");const i=s.search(/[.,]/);const a=(i<0?s:s.slice(0,i)).replace(/\D/g,"").replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");return i<0?a:a+","+s.slice(i+1).replace(/[.,]/g,"")};
+const bud=m=>{const bm=settings.budgetsByMonth||{},ks=Object.keys(bm).filter(k=>k<=m).sort();return ks.length?bm[ks[ks.length-1]]||{}:(settings.budgets||{})};
+const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const status=t=>{$("#status").textContent=t};
 const num=v=>{const n=parseFloat(String(v).replace(/[\s  ]/g,"").replace(",","."));return isFinite(n)?n:0};
 
@@ -216,10 +232,13 @@ function render(){
   $("#barnote").textContent=rev>0?Math.round(dep/rev*100)+" % des revenus dépensés":dep>0?"Aucun revenu enregistré ce mois":"Rien d’enregistré ce mois. Touche « Ajouter » pour commencer.";
 
   const by={};list.filter(t=>t.type!=="rev").forEach(t=>by[t.cat]=(by[t.cat]||0)+num(t.amt));
-  const b=settings.budgets||{};
+  const b=bud(m);
   const names=[...DEP.filter(k=>by[k]||b[k]),...Object.keys(by).filter(k=>!DEP.includes(k))];
   const maxS=Math.max(1,...Object.values(by));
   const tot=DEP.reduce((a,k)=>a+num(b[k]),0),used=DEP.reduce((a,k)=>a+(num(b[k])>0?(by[k]||0):0),0);
+  {const now=new Date(),nm=ym(now),pm=ym(new Date(now.getFullYear(),now.getMonth()-1,1)),nx=new Date(month.getFullYear(),month.getMonth()+1,1);
+   const due=!(settings.budgetsByMonth||{})[ym(nx)]&&((m===nm&&now.getDate()>=25)||(m===pm&&now.getDate()<=7));
+   $("#adjN").innerHTML=due?`<div class="nudge"><span>Fin de mois : réajuste ton budget de ${esc(mname(nx))}.</span><button type="button" id="nudgeB">Réajuster</button></div>`:"";}
   $("#btot").innerHTML=tot>0?`<div class="bt${used>tot?" over":""}"><div class="r1"><span class="lbl">Budget total du mois</span><b>${fmt(tot)} ${c}</b></div><div class="r1" style="margin-top:6px"><span class="lbl">Dépensé : ${fmt(used)}</span><span class="rs">${used>tot?"+"+fmt(used-tot)+" dépassé":fmt(tot-used)+" restant"}</span></div><div class="bar"><i style="width:${Math.min(100,used/tot*100)}%"></i></div></div>`:"";
   $("#cats").innerHTML=names.length?names.map(k=>{
     const s=by[k]||0,lim=num(b[k]),over=lim>0&&s>lim;
@@ -295,8 +314,8 @@ function openTx(t){
   $("#fErr").textContent="";$("#ovTx").classList.add("on");setTimeout(()=>$("#fAmt").focus(),50);
 }
 function openSet(){
-  $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";
-  $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(settings.budgets[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
+  $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";$("#sBudL").textContent="Budget mensuel par catégorie, à partir de "+mname(month)+" (laisser vide = pas de limite)";
+  $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(bud(ym(month))[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
   $("#sHab").innerHTML=(settings.habits||[]).map(habRow).join("");
   $("#ovSet").classList.add("on");
 }
@@ -313,7 +332,28 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
-document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,.hamt,[data-ha]")){const v=grp(t.value);if(v!==t.value)t.value=v}});
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha]")){const v=grp(t.value);if(v!==t.value)t.value=v}});
+let adjSpent={};
+function openAdj(){
+  const m=ym(month),nx=new Date(month.getFullYear(),month.getMonth()+1,1),b=bud(m),by={};
+  txs.filter(t=>String(t.date||"").startsWith(m)&&t.type!=="rev").forEach(t=>by[t.cat]=(by[t.cat]||0)+num(t.amt));
+  adjSpent=by;
+  $("#aSub").textContent="Bilan de "+mname(month)+" · nouveau budget pour "+mname(nx)+". Chaque champ commence avec la limite actuelle.";
+  $("#aOk").textContent="Enregistrer le budget de "+mname(nx);
+  $("#aBud").innerHTML=DEP.map((k,i)=>`<div class="ar"><div class="cr"><span>${esc(k)}</span><span>dépensé ${fmt(by[k]||0)} · limite ${num(b[k])>0?fmt(num(b[k])):"aucune"}</span></div><input inputmode="numeric" data-k="${i}" value="${grp(num(b[k])||"")}" aria-label="Nouvelle limite ${esc(k)}"></div>`).join("");
+  $("#ovAdj").classList.add("on");
+}
+$("#openAdj").onclick=openAdj;
+$("#adjN").addEventListener("click",e=>{if(e.target.id==="nudgeB")openAdj()});
+$("#aReal").onclick=()=>document.querySelectorAll("#aBud input").forEach(i=>{const v=Math.round(adjSpent[DEP[+i.dataset.k]]||0);i.value=v>0?grp(v):""});
+$("#fAdj").addEventListener("submit",async e=>{
+  e.preventDefault();if(!store)return;
+  const budgets={};document.querySelectorAll("#aBud input").forEach(i=>{const v=num(i.value);if(v>0)budgets[DEP[+i.dataset.k]]=v});
+  const nx=new Date(month.getFullYear(),month.getMonth()+1,1);
+  const s={...settings,budgetsByMonth:{...(settings.budgetsByMonth||{}),[ym(nx)]:budgets}};
+  close();month.setFullYear(nx.getFullYear(),nx.getMonth(),1);
+  try{await store.saveSettings(s);toast("Budget de "+mname(nx)+" enregistré")}catch(er){fail(er)}
+});
 $("#habAdd").onclick=()=>$("#sHab").insertAdjacentHTML("beforeend",habRow());
 $("#sHab").addEventListener("click",e=>{const x=e.target.closest("[data-hx]");if(x)x.closest(".hs").remove()});
 $("#hab").addEventListener("click",async e=>{
@@ -363,7 +403,10 @@ $("#fSet").addEventListener("submit",async e=>{
   e.preventDefault();if(!store)return;
   const budgets={};document.querySelectorAll("#sBud input").forEach(i=>{const v=num(i.value);if(v>0)budgets[DEP[+i.dataset.k]]=v});
   const habits=[...document.querySelectorAll("#sHab .hs")].map(r=>({id:"h"+Math.random().toString(36).slice(2,8),cat:r.querySelector("[data-hc]").value,amt:num(r.querySelector("[data-ha]").value),note:r.querySelector("[data-hn]").value.trim()})).filter(x=>x.amt>0);
-  const s={...settings,cur:$("#sCur").value.trim()||"FCFA",budgets,habits,habDone:settings.habDone||[],habFrom:settings.habFrom||(habits.length?today():"")};close();
+  const first=!Object.keys(settings.budgets||{}).length&&!Object.keys(settings.budgetsByMonth||{}).length;
+  const s={...settings,cur:$("#sCur").value.trim()||"FCFA",habits,habDone:settings.habDone||[],habFrom:settings.habFrom||(habits.length?today():"")};
+  if(first)s.budgets=budgets;else s.budgetsByMonth={...(settings.budgetsByMonth||{}),[ym(month)]:budgets};
+  close();
   try{await store.saveSettings(s);toast("Réglages enregistrés")}catch(er){fail(er)}
 });
 
@@ -389,7 +432,7 @@ $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
     for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now()})}
-    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
+    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
@@ -419,7 +462,7 @@ function cloudStore(uid){
   return{
     start(){
       unsub.push(onSnapshot(col,snap=>{t=snap.docs.map(d=>({...d.data(),id:d.id}));push()},e=>B.status("Synchronisation impossible ("+e.code+")")));
-      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{},habits:v.habits||[],habDone:v.habDone||[],habFrom:v.habFrom||""};push()}));
+      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{},budgetsByMonth:v.budgetsByMonth||{},habits:v.habits||[],habDone:v.habDone||[],habFrom:v.habFrom||""};push()}));
     },
     put:async(id,x)=>{setDoc(doc(col,id),x).catch(B.fail)},
     del:async id=>{deleteDoc(doc(col,id)).catch(B.fail)},
