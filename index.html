@@ -385,7 +385,8 @@ html.locked body>*:not(#lock){visibility:hidden}
       <div class="lbl" id="accT">Compte : connexion indisponible pour le moment.</div>
       <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
       <div class="lbl" style="margin-top:12px">En te connectant, tu acceptes les <button type="button" class="lnk" data-go="legal">conditions d’utilisation et la politique de confidentialité</button>.</div>
-      <button class="sec danger" type="button" id="acDel" hidden>Supprimer mes données en ligne</button>
+      <button class="sec danger" type="button" id="acDel" hidden>Supprimer mon compte et mes données</button>
+      <div class="lbl" id="acDelN" style="margin-top:8px" hidden>Supprime ton compte et toutes tes données en ligne, de façon définitive. Les données de cet appareil sont conservées.</div>
     </section></div>
     <div class="sp" data-s="cur" hidden><section class="cd">
       <label>Monnaie affichée<input id="sCur" maxlength="8"></label>
@@ -435,7 +436,7 @@ html.locked body>*:not(#lock){visibility:hidden}
       <p>L’app charge la police de caractères depuis Google Fonts, ce qui peut transmettre ton adresse IP à Google.</p>
 
       <h4>7. Contrôle et suppression</h4>
-      <p>Tu peux à tout moment télécharger une sauvegarde, exporter tes opérations, supprimer tes données en ligne (Compte et synchronisation) ou effacer celles de cet appareil (Sauvegarde et export).</p>
+      <p>Tu peux à tout moment télécharger une sauvegarde, exporter tes opérations, supprimer ton compte et tes données en ligne (Compte et synchronisation) ou effacer celles de cet appareil (Sauvegarde et export).</p>
 
       <h4>8. Responsabilité</h4>
       <p>Dans la limite permise par la loi, l’éditeur ne peut être tenu responsable d’une perte de données, d’une interruption du service ou d’une erreur de calcul. L’app peut être modifiée ou arrêtée à tout moment.</p>
@@ -1150,7 +1151,7 @@ $("#imp").onchange=async e=>{
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut,deleteUser,reauthenticateWithPopup} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocs,writeBatch,updateDoc,arrayUnion,arrayRemove,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const B=window.__b,$=s=>document.querySelector(s);
 const app=initializeApp({
@@ -1285,7 +1286,7 @@ onAuthStateChanged(auth,u=>{
   unsub.forEach(f=>f());unsub=[];
   if(profUnsub)profUnsub();profUnsub=null;if(hhUnsub)hhUnsub();hhUnsub=null;
   user=u;hhData=null;hid=null;active="";
-  $("#acc").disabled=false;$("#acDel").hidden=!u;
+  $("#acc").disabled=false;$("#acDel").hidden=!u;$("#acDelN").hidden=!u;
   if(u){
     hid=ls("budget-hid-"+u.uid)||null;
     activate(u,hid);watchHH();
@@ -1308,25 +1309,23 @@ onAuthStateChanged(auth,u=>{
 });
 async function deleteAll(){
   const u=user,uid=u.uid;
+  await reauthenticateWithPopup(u,new GoogleAuthProvider());
   if(hid)await leaveHH();
   const docs=(await getDocs(collection(db,"users",uid,"tx"))).docs;
   for(let i=0;i<docs.length;i+=400){const b=writeBatch(db);docs.slice(i,i+400).forEach(d=>b.delete(doc(db,"users",uid,"tx",d.id)));await b.commit()}
   await deleteDoc(sRef(uid));await deleteDoc(profRef(uid));
-  ls("budget-hid-"+uid,"");try{localStorage.removeItem("budget-mig-"+uid);localStorage.removeItem("budget-hid-"+uid)}catch(e){}
-  let accountGone=true;
-  try{await deleteUser(u)}catch(e){accountGone=false}
-  if(accountGone===false)await signOut(auth);
-  return accountGone;
+  try{localStorage.removeItem("budget-mig-"+uid);localStorage.removeItem("budget-hid-"+uid)}catch(e){}
+  await deleteUser(u);
 }
 $("#acDel").onclick=async()=>{
   if(!user)return;
-  if(!confirm("Supprimer toutes tes données en ligne (opérations, budgets, dettes, objectifs, réglages) ? Cette action est définitive. Les données de cet appareil sont conservées."))return;
+  if(!confirm("Supprimer définitivement ton compte et toutes tes données en ligne (opérations, budgets, dettes, objectifs, réglages) ? Google te demandera de confirmer ton identité. Les données de cet appareil sont conservées."))return;
   const btn=$("#acDel");btn.disabled=true;
-  try{
-    const gone=await deleteAll();
-    $("#sErr").textContent="";
-    B.toast&&B.toast(gone?"Données et compte supprimés":"Données en ligne supprimées");
-  }catch(e){$("#accT").textContent="Suppression impossible ("+((e&&e.code)||"erreur")+"). Réessaie.";}
+  try{await deleteAll();B.toast&&B.toast("Compte et données supprimés")}
+  catch(e){
+    const c=(e&&e.code)||"";
+    $("#accT").textContent=c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"?"Suppression annulée : rien n’a été supprimé.":"Suppression impossible ("+(c||"erreur")+"). Réessaie.";
+  }
   btn.disabled=false;
 };
 $("#acc").onclick=async()=>{
