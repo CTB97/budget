@@ -235,6 +235,11 @@ body[data-tab=debts] .tp[data-p=debts],body[data-tab=goals] .tp[data-p=goals]{di
 .fq[open] summary::after{content:"−"}
 .fq p{margin:0 0 14px;color:var(--mute);font-size:14.5px;line-height:1.6}
 .hh{margin:0 0 4px!important}
+.ok.wa{background:linear-gradient(135deg,#5ceb97,#25b865);color:#04210f;box-shadow:0 8px 22px rgba(37,184,101,.3)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv span{color:var(--mute)}.kv b{font-weight:600;text-align:right}
+.dg{white-space:pre-wrap;font-size:12.5px;color:var(--mute);background:var(--deep);padding:12px;border-radius:12px;margin:0 0 6px;font-family:ui-monospace,Menlo,monospace;word-break:break-word}
+.ct{margin-top:12px;text-align:center;line-height:1.7}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -423,12 +428,31 @@ html.locked body>*:not(#lock){visibility:hidden}
     <div class="sp" data-s="help" hidden>
       <section class="cd"><h4 class="hh">Questions fréquentes</h4><details class="fq"><summary>Mes données sont-elles sauvegardées ?</summary><p>Par défaut, elles restent uniquement sur ton appareil. Pour les protéger, connecte-toi avec Google (synchronisation en ligne) et/ou télécharge une sauvegarde de temps en temps dans Réglages → Sauvegarde et export.</p></details><details class="fq"><summary>J’ai changé de téléphone. Comment retrouver mes données ?</summary><p>Si tu étais connecté avec Google, connecte-toi simplement avec le même compte sur le nouvel appareil. Sinon, restaure ton fichier de sauvegarde dans Réglages → Sauvegarde et export → Restaurer une sauvegarde.</p></details><details class="fq"><summary>Comment ajouter l’app à l’écran d’accueil ?</summary><p>iPhone : ouvre le site dans Safari, touche Partager puis « Sur l’écran d’accueil ». Android : dans Chrome, touche ⋮ puis « Installer l’application ».</p></details><details class="fq"><summary>Une nouveauté n’apparaît pas.</summary><p>Ferme complètement l’app (balaye-la dans le sélecteur d’apps) puis rouvre-la, deux fois de suite : la mise à jour se télécharge à la première ouverture et s’affiche à la seconde.</p></details><details class="fq"><summary>Que signifient « Budget du jour » et « Fin de mois » ?</summary><p>Le budget du jour est ce que tu peux dépenser chaque jour jusqu’à la fin du mois : ton reste, moins les opérations récurrentes à venir, divisé par les jours restants. La prévision de fin de mois suppose que tu continues à dépenser au même rythme.</p></details><details class="fq"><summary>Comment inviter quelqu’un dans un budget partagé ?</summary><p>Réglages → Budget partagé → Créer un budget partagé, puis touche « Partager le code ». La personne choisit « Rejoindre » dans le même écran et colle le code. Vous devez tous les deux être connectés avec Google.</p></details><details class="fq"><summary>Le déverrouillage par Face ID ne fonctionne plus.</summary><p>Le verrou est lié à cet appareil et à ce site. Si tu as effacé les données du site dans Safari, il faut les effacer entièrement puis ré-activer le verrouillage. Fais une sauvegarde avant si tu n’es pas connecté à Google.</p></details><details class="fq"><summary>Comment supprimer mon compte ?</summary><p>Réglages → carte du haut (ton e-mail) → Supprimer mon compte et mes données. Google te demande de confirmer ton identité, puis tout est supprimé de façon définitive.</p></details></section>
       <section class="cd">
-        <h4 class="hh">Nous contacter</h4>
-        <div class="lbl" style="margin-bottom:6px">Un problème ou une idée ? Ouvre une demande sur la page du projet. Elle est publique : n’y mets ni e-mail, ni montants, ni informations personnelles.</div>
-        <button class="ok" type="button" id="hlpBug" style="margin-top:10px">Signaler un problème</button>
+        <h4 class="hh">Contacter le support</h4>
+        <div class="lbl" style="margin-bottom:10px">Écris-nous sur WhatsApp : c’est le moyen le plus rapide. Les infos techniques (sans donnée personnelle) sont jointes au message.</div>
+        <button class="ok wa" type="button" id="hlpWa">Écrire sur WhatsApp</button>
+        <button class="sec" type="button" id="hlpMail">Envoyer un e-mail</button>
+        <button class="sec" type="button" id="hlpTel">Appeler</button>
+        <div class="lbl ct" id="hlpCt"></div>
+      </section>
+      <section class="cd">
+        <h4 class="hh">Signalement public</h4>
+        <div class="lbl" style="margin-bottom:6px">Ouvre une demande sur la page du projet. Elle est publique : n’y mets ni e-mail, ni montants, ni informations personnelles.</div>
+        <button class="sec" type="button" id="hlpBug">Signaler un problème</button>
         <button class="sec" type="button" id="hlpIdea">Proposer une idée</button>
         <button class="sec" type="button" id="hlpCopy">Copier les infos de diagnostic</button>
-        <div class="lbl" id="hlpV" style="margin-top:14px;text-align:center"></div>
+      </section>
+      <section class="cd">
+        <h4 class="hh">Développeur</h4>
+        <div class="kv"><span>Développeur</span><b id="dvDev"></b></div>
+        <div class="kv"><span>Version</span><b id="dvV"></b></div>
+        <div class="kv"><span>Stack</span><b>HTML · CSS · JavaScript · PWA</b></div>
+        <div class="kv"><span>Services</span><b>Firebase (Auth, Firestore)</b></div>
+        <div class="kv"><span>Hébergement</span><b>GitHub Pages</b></div>
+        <button class="sec" type="button" id="dvRepo">Voir le code source</button>
+        <button class="sec" type="button" id="dvCache">Vider le cache et recharger</button>
+        <div class="lbl" style="margin:6px 0 0">Le cache vidé n’efface pas tes données : seulement les fichiers de l’app, pour forcer la dernière version.</div>
+        <details class="fq" style="margin-top:10px"><summary>Infos techniques</summary><pre class="dg" id="dvDiag"></pre></details>
       </section>
     </div>
     <div class="sp" data-s="legal" hidden><section class="cd legal">
@@ -461,7 +485,7 @@ html.locked body>*:not(#lock){visibility:hidden}
       <p>Dans la limite permise par la loi, l’éditeur ne peut être tenu responsable d’une perte de données, d’une interruption du service ou d’une erreur de calcul. L’app peut être modifiée ou arrêtée à tout moment.</p>
 
       <h4>9. Modifications et contact</h4>
-      <p>Ces conditions peuvent évoluer ; la date de mise à jour ci-dessus fait foi. Pour toute question ou demande concernant tes données, ouvre une demande sur la page du projet : github.com/CTB97/budget/issues.</p>
+      <p>Ces conditions peuvent évoluer ; la date de mise à jour ci-dessus fait foi. Pour toute question ou demande concernant tes données, contacte le support depuis Réglages → Aide et support (WhatsApp ou e-mail), ou ouvre une demande sur la page du projet : github.com/CTB97/budget/issues.</p>
     </section></div>
     <div class="sp" data-s="sec" hidden><section class="cd">
       <div class="lbl" id="lkT"></div>
@@ -586,7 +610,8 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v27";
+const APP_V="v28";
+const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
 function applyTheme(pref){
@@ -944,7 +969,7 @@ function setSet(s){
   document.querySelectorAll("#fSet .sp").forEach(x=>x.hidden=x.dataset.s!==s);
   $("#sTitle").textContent=STITLE[s];$("#sBack").hidden=!s;
   $("#sFoot").hidden=!["cur","bud","hab","rec"].includes(s);$("#sErr").textContent="";
-  scrollTo(0,0);if(!s)setRows();
+  if(s==="help")fillHelp();scrollTo(0,0);if(!s)setRows();
 }
 const close=()=>document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
 
@@ -1146,7 +1171,15 @@ const issueUrl=(title,intro)=>"https://github.com/CTB97/budget/issues/new?title=
 $("#hlpBug").onclick=()=>window.open(issueUrl("Problème : ","Décris ce qui ne marche pas, et ce que tu faisais juste avant :"),"_blank","noopener");
 $("#hlpIdea").onclick=()=>window.open(issueUrl("Idée : ","Décris ton idée :"),"_blank","noopener");
 $("#hlpCopy").onclick=async()=>{try{await navigator.clipboard.writeText(diagTxt());toast("Infos copiées")}catch(e){toast("Copie refusée par le navigateur")}};
-$("#hlpV").textContent="Mon budget · version "+APP_V;
+const telDigits=()=>CONTACT.tel.replace(/\D/g,"");
+const telPretty=()=>CONTACT.tel.replace(/^\+(\d{3})(\d{2})(\d{3})(\d{2})(\d{2})$/,"+$1 $2 $3 $4 $5");
+function fillHelp(){$("#hlpCt").innerHTML="WhatsApp et appel : "+esc(telPretty())+"<br>E-mail : "+esc(CONTACT.mail);$("#dvDev").textContent=CONTACT.gh;$("#dvV").textContent=APP_V;$("#dvDiag").textContent=diagTxt()}
+const HELLO="Bonjour, j’ai besoin d’aide avec l’app Mon budget.";
+$("#hlpWa").onclick=()=>window.open("https://wa.me/"+telDigits()+"?text="+encodeURIComponent(HELLO+"\n\n(Infos techniques)\n"+diagTxt()),"_blank","noopener");
+$("#hlpMail").onclick=()=>{location.href="mailto:"+CONTACT.mail+"?subject="+encodeURIComponent("Support – Mon budget")+"&body="+encodeURIComponent(HELLO+"\n\n\n---\nInfos techniques (aucune donnée personnelle) :\n"+diagTxt())};
+$("#hlpTel").onclick=()=>{location.href="tel:"+CONTACT.tel};
+$("#dvRepo").onclick=()=>window.open("https://github.com/"+CONTACT.repo,"_blank","noopener");
+$("#dvCache").onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}location.reload()};
 $("#csv").onclick=async()=>{
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const rows=[["date","type","categorie","montant","note"],...[...txs].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(t=>[t.date,t.type==="rev"?"revenu":"dépense",t.cat,num(t.amt),t.note])];
