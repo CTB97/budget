@@ -63,6 +63,10 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .tx .a.r{color:var(--sky)}
 .tx .x{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px}
 .tx .x:hover{color:var(--pink)}
+.hm{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:56px;text-transform:none}
+.hm .t{flex:1;text-transform:capitalize}.hm .t small{display:block;color:var(--mute);font-size:14px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm .a{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sky)}.hm .a.n{color:var(--pink)}
+.hm.cur .t{color:var(--sky)}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));background:var(--pink);color:#fff;border:0;border-radius:30px;padding:0 28px;height:56px;font-weight:700;font-size:17px;box-shadow:0 10px 28px rgba(0,0,0,.4);z-index:5}
 .ov{position:fixed;inset:0;background:rgba(3,12,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .ov.on{display:flex}
@@ -116,6 +120,11 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 <section class="band"><div class="wrap">
   <h2>Opérations</h2>
   <div id="list"></div>
+</div></section>
+
+<section class="band d"><div class="wrap">
+  <h2>Historique par mois</h2>
+  <div id="hist"></div>
 </div></section>
 
 <button class="fab" id="add">+ Ajouter</button>
@@ -191,6 +200,14 @@ function render(){
     return `<div class="cat${over?" over":""}"><div class="cr"><span>${esc(k)}</span><span>${right}</span></div><div class="bar"><i style="width:${w}%"></i></div></div>`;
   }).join(""):`<div class="empty-s">Aucune dépense ce mois. Fixe des limites avec « Régler ».</div>`;
 
+  const hm={};
+  txs.forEach(t=>{const k=String(t.date||"").slice(0,7);if(!/^\d{4}-\d{2}$/.test(k))return;const o=hm[k]||(hm[k]={rev:0,dep:0,n:0});o.n++;if(t.type==="rev")o.rev+=num(t.amt);else o.dep+=num(t.amt)});
+  const ks=Object.keys(hm).sort().reverse();
+  $("#hist").innerHTML=ks.length?ks.map(k=>{
+    const o=hm[k],r=o.rev-o.dep,[y,mo]=k.split("-");
+    return `<button class="hm${k===m?" cur":""}" data-m="${k}"><span class="t">${esc(new Date(+y,+mo-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}<small>Revenus ${fmt(o.rev)} · Dépenses ${fmt(o.dep)}</small></span><span class="a${r<0?" n":""}">${r<0?"−":""}${fmt(Math.abs(r))} ${c}</span></button>`;
+  }).join(""):`<div class="empty-s">L’historique apparaîtra dès la première opération.</div>`;
+
   const sorted=[...list].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0));
   let html="",last="";
   for(const t of sorted){
@@ -241,6 +258,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
+$("#hist").addEventListener("click",e=>{
+  const h=e.target.closest("[data-m]");if(!h)return;
+  const[y,m]=h.dataset.m.split("-");month.setFullYear(+y,+m-1,1);render();scrollTo({top:0,behavior:"smooth"});
+});
 $("#list").addEventListener("click",e=>{
   const ed=e.target.closest("[data-e]"),dl=e.target.closest("[data-d]");
   if(dl&&store){const t=txs.find(x=>x.id===dl.dataset.d);if(!t)return;const{id,...body}=t;
