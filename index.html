@@ -144,6 +144,8 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
   <label class="sec" style="display:grid;place-items:center;color:var(--ink);cursor:pointer">Restaurer une sauvegarde<input type="file" id="imp" accept=".json,application/json" style="display:none"></label>
   <div class="lbl" style="margin-top:8px">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps.</div>
   <button class="sec" type="button" id="csv">Copier toutes les opérations (CSV)</button>
+  <div class="lbl" style="margin-top:18px" id="accT">Compte : connexion indisponible pour le moment.</div>
+  <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
 </form></div>
 
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB" type="button">Annuler</button></div>
@@ -272,7 +274,10 @@ $("#csv").onclick=async()=>{
 };
 
 render();
-store=localStore();store.start();
+const localS=localStore();store=localS;store.start();
+window.__b={local:localS,status,openSet,fail,
+  use(s){store=s;txs=[];settings={cur:"FCFA",budgets:{}};s.start()},
+  setData(t,s){txs=t;if(s)settings=s;render()}};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("#exp").onclick=()=>{
   const data=JSON.stringify({v:1,settings,tx:txs},null,1);
@@ -289,5 +294,69 @@ $("#imp").onchange=async e=>{
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
 }
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const B=window.__b,$=s=>document.querySelector(s);
+const app=initializeApp({
+  apiKey:"AIzaSyBp1UaQmCGdBVZYQrL6S7-FHsl91bLJtzI",
+  authDomain:"budget-c59a0.firebaseapp.com",
+  projectId:"budget-c59a0",
+  storageBucket:"budget-c59a0.firebasestorage.app",
+  messagingSenderId:"240092718362",
+  appId:"1:240092718362:web:0b697058a70d9a9dff38a3"
+});
+const auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+let unsub=[],user=null;
+const sRef=uid=>doc(db,"users",uid,"meta","settings");
+function cloudStore(uid){
+  const col=collection(db,"users",uid,"tx");
+  let t=[],s={cur:"FCFA",budgets:{}};
+  const push=()=>B.setData(t,s);
+  return{
+    start(){
+      unsub.push(onSnapshot(col,snap=>{t=snap.docs.map(d=>({...d.data(),id:d.id}));push()},e=>B.status("Synchronisation impossible ("+e.code+")")));
+      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{}};push()}));
+    },
+    put:async(id,x)=>{setDoc(doc(col,id),x).catch(B.fail)},
+    del:async id=>{deleteDoc(doc(col,id)).catch(B.fail)},
+    saveSettings:async v=>{setDoc(sRef(uid),v).catch(B.fail)},
+    newId:()=>doc(col).id
+  };
+}
+async function migrate(uid){
+  const flag="budget-mig-"+uid;
+  try{if(localStorage.getItem(flag))return}catch(e){}
+  let d=null;try{d=JSON.parse(localStorage.getItem("budget-v1"))}catch(e){}
+  if(d&&d.tx){
+    const ids=Object.keys(d.tx);
+    for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(id=>b.set(doc(db,"users",uid,"tx",id),d.tx[id]));await b.commit()}
+    if(d.settings){const ex=await getDoc(sRef(uid));if(!ex.exists())await setDoc(sRef(uid),d.settings)}
+  }
+  try{localStorage.setItem(flag,"1")}catch(e){}
+}
+onAuthStateChanged(auth,u=>{
+  unsub.forEach(f=>f());unsub=[];user=u;
+  $("#acc").disabled=false;
+  if(u){
+    B.use(cloudStore(u.uid));migrate(u.uid).catch(()=>{});
+    $("#accT").textContent="Connecté : "+(u.email||"compte Google")+". Tes données sont synchronisées.";
+    $("#acc").textContent="Se déconnecter";
+    B.status("☁️ Synchronisé · "+(u.email||""));
+  }else{
+    B.use(B.local);
+    $("#accT").textContent="Non connecté : les données restent sur ce téléphone. Connecte-toi pour les synchroniser entre tes appareils.";
+    $("#acc").textContent="Se connecter avec Google";
+    B.status("Données sur ce téléphone seulement · Régler → se connecter");
+  }
+});
+$("#acc").onclick=async()=>{
+  try{user?await signOut(auth):await signInWithPopup(auth,new GoogleAuthProvider())}
+  catch(e){$("#sErr").textContent="Connexion impossible ("+(e.code||"erreur")+")."}
+};
+$("#status").style.cursor="pointer";$("#status").onclick=()=>B.openSet();
 </script>
 </body></html>
