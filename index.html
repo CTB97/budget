@@ -577,7 +577,7 @@ html.locked body>*:not(#lock){visibility:hidden}
     <label>Catégorie<select id="fCat"></select></label>
     <label>Date<input id="fDate" type="date"></label>
   </div>
-  <label id="fGoalL" hidden>Objectif d’épargne (facultatif)<select id="fGoal"></select></label>
+  <label id="fGoalL" hidden>Objectif d’épargne (facultatif)<select id="fGoalSel"></select></label>
   <label>Note (facultatif)<input id="fNote" maxlength="80" placeholder="ex. marché, taxi, loyer"></label>
   <div class="err" id="fErr"></div>
   <button class="ok" type="submit">Enregistrer</button>
@@ -1119,7 +1119,7 @@ function setType(t,cat){
 function syncGoalSel(v){
   const gl=goals(),show=type==="dep"&&$("#fCat").value==="Épargne"&&gl.length>0;
   $("#fGoalL").hidden=!show;
-  if(show){const cur=v!==undefined?v:$("#fGoal").value;$("#fGoal").innerHTML='<option value="">Aucun</option>'+gl.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");$("#fGoal").value=gl.some(g=>g.id===cur)?cur:""}
+  if(show){const cur=v!==undefined?v:$("#fGoalSel").value;$("#fGoalSel").innerHTML='<option value="">Aucun</option>'+gl.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");$("#fGoalSel").value=gl.some(g=>g.id===cur)?cur:""}
 }
 function openTx(t){
   editId=t?t.id:null;$("#txTitle").textContent=t?"Modifier l’opération":"Nouvelle opération";
@@ -1330,7 +1330,7 @@ $("#fTx").addEventListener("submit",async e=>{
   if(!(amt>0)){$("#fErr").textContent="Indique un montant supérieur à 0.";return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$("#fErr").textContent="Choisis une date.";return}
   const old=editId&&txs.find(x=>x.id===editId);
-  const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{}),...((type==="dep"&&$("#fCat").value==="Épargne"&&$("#fGoal").value)?{goal:$("#fGoal").value}:{})};
+  const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{}),...((type==="dep"&&$("#fCat").value==="Épargne"&&$("#fGoalSel").value)?{goal:$("#fGoalSel").value}:{})};
   let warn="";
   if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat])>0?effLim(mk,t.cat):0;if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
   const id=editId||store.newId();close();
