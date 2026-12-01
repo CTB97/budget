@@ -191,6 +191,7 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
   <h3>Réajuster le budget<button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
   <div class="lbl" id="aSub" style="margin-bottom:10px"></div>
   <div id="aBud"></div>
+  <button class="sec" type="button" id="aSame">Reconduire à l’identique (sans rien changer)</button>
   <button class="sec" type="button" id="aReal">Reprendre les dépenses du mois comme limites</button>
   <button class="ok" type="submit" id="aOk" style="margin-top:12px">Enregistrer</button>
 </form></div>
@@ -238,7 +239,7 @@ function render(){
   const tot=DEP.reduce((a,k)=>a+num(b[k]),0),used=DEP.reduce((a,k)=>a+(num(b[k])>0?(by[k]||0):0),0);
   {const now=new Date(),nm=ym(now),pm=ym(new Date(now.getFullYear(),now.getMonth()-1,1)),nx=new Date(month.getFullYear(),month.getMonth()+1,1);
    const due=!(settings.budgetsByMonth||{})[ym(nx)]&&((m===nm&&now.getDate()>=25)||(m===pm&&now.getDate()<=7));
-   $("#adjN").innerHTML=due?`<div class="nudge"><span>Fin de mois : réajuste ton budget de ${esc(mname(nx))}.</span><button type="button" id="nudgeB">Réajuster</button></div>`:"";}
+   $("#adjN").innerHTML=due?`<div class="nudge"><span>Fin de mois : réajuste ton budget de ${esc(mname(nx))}.</span><span class="hb"><button type="button" id="nudgeR" style="background:var(--sky);color:#06203a">Reconduire</button><button type="button" id="nudgeB">Réajuster</button></span></div>`:"";}
   $("#btot").innerHTML=tot>0?`<div class="bt${used>tot?" over":""}"><div class="r1"><span class="lbl">Budget total du mois</span><b>${fmt(tot)} ${c}</b></div><div class="r1" style="margin-top:6px"><span class="lbl">Dépensé : ${fmt(used)}</span><span class="rs">${used>tot?"+"+fmt(used-tot)+" dépassé":fmt(tot-used)+" restant"}</span></div><div class="bar"><i style="width:${Math.min(100,used/tot*100)}%"></i></div></div>`:"";
   $("#cats").innerHTML=names.length?names.map(k=>{
     const s=by[k]||0,lim=num(b[k]),over=lim>0&&s>lim;
@@ -344,7 +345,15 @@ function openAdj(){
   $("#ovAdj").classList.add("on");
 }
 $("#openAdj").onclick=openAdj;
-$("#adjN").addEventListener("click",e=>{if(e.target.id==="nudgeB")openAdj()});
+async function reconduce(){
+  if(!store)return;
+  const nx=new Date(month.getFullYear(),month.getMonth()+1,1);
+  const s={...settings,budgetsByMonth:{...(settings.budgetsByMonth||{}),[ym(nx)]:{...bud(ym(month))}}};
+  close();month.setFullYear(nx.getFullYear(),nx.getMonth(),1);
+  try{await store.saveSettings(s);toast("Budget reconduit pour "+mname(nx))}catch(er){fail(er)}
+}
+$("#adjN").addEventListener("click",e=>{if(e.target.id==="nudgeB")openAdj();else if(e.target.id==="nudgeR")reconduce()});
+$("#aSame").onclick=reconduce;
 $("#aReal").onclick=()=>document.querySelectorAll("#aBud input").forEach(i=>{const v=Math.round(adjSpent[DEP[+i.dataset.k]]||0);i.value=v>0?grp(v):""});
 $("#fAdj").addEventListener("submit",async e=>{
   e.preventDefault();if(!store)return;
