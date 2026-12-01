@@ -116,6 +116,19 @@ label.ck2 input{width:22px;height:22px;margin:0}
 .sh.set{padding:0;display:flex;flex-direction:column;height:100dvh;max-height:100dvh;max-width:560px;border-radius:0;border:0}
 .sh-h{display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) max(5vw,18px) 12px;border-bottom:1px solid var(--line)}
 .sh-h h3{margin:0}
+.hl{display:flex;align-items:center;gap:10px}
+.hl .ib[hidden]{display:none}
+.sp[hidden]{display:none}
+.ml{background:var(--deep);border-radius:16px;overflow:hidden}
+.mr{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:68px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
+.mr:last-child{border:0}
+.mr:active{background:var(--card)}
+.mi{width:38px;height:38px;border-radius:11px;background:var(--card);display:grid;place-items:center;color:var(--sky);flex:none}
+.mi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mt{flex:1;min-width:0}
+.mt b{display:block;font-weight:600;font-size:16px}
+.mt small{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc{color:var(--mute);font-size:24px}
 .sb{flex:1;overflow:auto;padding:16px max(5vw,18px);-webkit-overflow-scrolling:touch}
 .cd{background:var(--deep);border-radius:16px;padding:16px;margin-bottom:14px}
 .cd h4{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:.01em;color:var(--sky)}
@@ -248,44 +261,39 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 </form></div>
 
 <div class="ov" id="ovSet"><form class="sh set" id="fSet" novalidate>
-  <div class="sh-h"><h3>Réglages</h3><button type="button" class="ib" data-close aria-label="Fermer">×</button></div>
+  <div class="sh-h"><div class="hl"><button type="button" class="ib" id="sBack" hidden aria-label="Retour">‹</button><h3 id="sTitle">Réglages</h3></div><button type="button" class="ib" data-close aria-label="Fermer">×</button></div>
   <div class="sb" id="sbody">
-    <section class="cd">
-      <h4>Compte et synchronisation</h4>
+    <div class="sp" data-s=""><div class="ml"><button type="button" class="mr" data-go="acc"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b>Compte et synchronisation</b><small id="rAccS">Connexion indisponible</small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div></div>
+    <div class="sp" data-s="acc" hidden><section class="cd">
       <div class="lbl" id="accT">Compte : connexion indisponible pour le moment.</div>
       <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
-    </section>
-    <section class="cd">
-      <h4>Monnaie</h4>
+    </section></div>
+    <div class="sp" data-s="cur" hidden><section class="cd">
       <label>Monnaie affichée<input id="sCur" maxlength="8"></label>
-    </section>
-    <section class="cd">
-      <h4>Budgets par catégorie</h4>
+    </section></div>
+    <div class="sp" data-s="bud" hidden><section class="cd">
       <div class="lbl" id="sBudL" style="margin-bottom:8px">Budget mensuel par catégorie (laisser vide = pas de limite)</div>
       <div id="sBud"></div>
-    </section>
-    <section class="cd">
-      <h4>Dépenses habituelles</h4>
+    </section></div>
+    <div class="sp" data-s="hab" hidden><section class="cd">
       <div class="lbl" style="margin-bottom:10px">L’app te propose de les confirmer chaque soir, dès 18 h.</div>
       <div id="sHab"></div>
       <button class="sec" type="button" id="habAdd" style="margin-top:0">+ Ajouter une habituelle</button>
-    </section>
-    <section class="cd">
-      <h4>Sécurité</h4>
+    </section></div>
+    <div class="sp" data-s="sec" hidden><section class="cd">
       <div class="lbl" id="lkT"></div>
       <button class="sec" type="button" id="lkB">Activer le verrouillage</button>
-    </section>
-    <section class="cd">
-      <h4>Sauvegarde et export</h4>
+    </section></div>
+    <div class="sp" data-s="data" hidden><section class="cd">
       <div class="lbl">Fais une sauvegarde de temps en temps.</div>
       <button class="sec" type="button" id="exp">Télécharger une sauvegarde</button>
       <label class="sec" style="display:grid;place-items:center;color:var(--ink);cursor:pointer;margin-bottom:0">Restaurer une sauvegarde<input type="file" id="imp" accept=".json,application/json" style="display:none"></label>
       <button class="sec" type="button" id="csv">Copier toutes les opérations (CSV)</button>
-    </section>
+    </section></div>
   </div>
-  <div class="sf">
+  <div class="sf" id="sFoot" hidden>
     <div class="err" id="sErr"></div>
-    <button class="ok" type="submit" style="margin-top:0">Enregistrer les réglages</button>
+    <button class="ok" type="submit" style="margin-top:0">Enregistrer</button>
   </div>
 </form></div>
 
@@ -381,6 +389,7 @@ function render(){
   $("#list").innerHTML=html||`<div class="empty-s">${fActive?"Aucun résultat.":"Aucune opération pour ce mois."}</div>`;
   renderAnalysis(m,by);
   renderHab();
+  if($("#ovSet").classList.contains("on")&&$("#sBack").hidden)setRows();
 }
 
 const PAL=["#8fd3ff","#ff5c8a","#ffd166","#7ae7c7","#b794f6","#ffa94d","#94a3b8"];
@@ -466,12 +475,28 @@ function openSet(){
   $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";$("#sBudL").textContent="Budget mensuel par catégorie, à partir de "+mname(month)+" (laisser vide = pas de limite)";
   $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(bud(ym(month))[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
   $("#sHab").innerHTML=(settings.habits||[]).map(habRow).join("");lockUI();
-  $("#ovSet").classList.add("on");$("#sbody").scrollTop=0;
+  setSet("");$("#ovSet").classList.add("on");
 }
 const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
+const STITLE={"":"Réglages",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",sec:"Sécurité",data:"Sauvegarde et export"};
+function setRows(){
+  const b=bud(ym(month)),ks=DEP.filter(k=>num(b[k])>0),tot=ks.reduce((a,k)=>a+num(b[k]),0),hb=(settings.habits||[]).length;
+  $("#rCurS").textContent=settings.cur||"FCFA";
+  $("#rBudS").textContent=ks.length?ks.length+" catégorie"+(ks.length>1?"s":"")+" · total "+fmt(tot)+" "+(settings.cur||"FCFA"):"Aucune limite fixée";
+  $("#rHabS").textContent=hb?hb+" définie"+(hb>1?"s":""):"Aucune";
+  $("#rSecS").textContent=!(window.PublicKeyCredential&&navigator.credentials)?"Indisponible":lockOn()?"Verrouillage activé":"Verrouillage désactivé";
+}
+function setSet(s){
+  document.querySelectorAll("#fSet .sp").forEach(x=>x.hidden=x.dataset.s!==s);
+  $("#sTitle").textContent=STITLE[s];$("#sBack").hidden=!s;
+  $("#sFoot").hidden=!["cur","bud","hab"].includes(s);$("#sErr").textContent="";
+  $("#sbody").scrollTop=0;if(!s)setRows();
+}
 const close=()=>document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
 
 $("#eye").onclick=()=>{hideAmt=!hideAmt;try{localStorage.setItem("budget-hide",hideAmt?"1":"0")}catch(e){}render()};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setSet(b.dataset.go));
+$("#sBack").onclick=()=>setSet("");
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#next").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
 $("#add").onclick=()=>openTx();
@@ -610,7 +635,7 @@ $("#fSet").addEventListener("submit",async e=>{
   const first=!Object.keys(settings.budgets||{}).length&&!Object.keys(settings.budgetsByMonth||{}).length;
   const s={...settings,cur:$("#sCur").value.trim()||"FCFA",habits,habDone:settings.habDone||[],habFrom:settings.habFrom||(habits.length?today():"")};
   if(first)s.budgets=budgets;else s.budgetsByMonth={...(settings.budgetsByMonth||{}),[ym(month)]:budgets};
-  close();
+  setSet("");
   try{await store.saveSettings(s);toast("Réglages enregistrés")}catch(er){fail(er)}
 });
 
@@ -691,12 +716,12 @@ onAuthStateChanged(auth,u=>{
   if(u){
     B.use(cloudStore(u.uid));migrate(u.uid).catch(()=>{});
     $("#accT").textContent="Connecté : "+(u.email||"compte Google")+". Tes données sont synchronisées.";
-    $("#acc").textContent="Se déconnecter";
+    $("#acc").textContent="Se déconnecter";$("#rAccS").textContent="Connecté · "+(u.email||"compte Google");
     B.status("☁️ Synchronisé · "+(u.email||""));
   }else{
     B.use(B.local);
     $("#accT").textContent="Non connecté : les données restent sur ce téléphone. Connecte-toi pour les synchroniser entre tes appareils.";
-    $("#acc").textContent="Se connecter avec Google";
+    $("#acc").textContent="Se connecter avec Google";$("#rAccS").textContent="Non connecté";
     B.status("Données sur ce téléphone seulement · Régler → se connecter");
   }
 });
