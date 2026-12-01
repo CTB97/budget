@@ -261,6 +261,28 @@ html[data-theme=light] .av247{color:#1a8f50}
 .kv span{color:var(--mute)}.kv b{font-weight:600;text-align:right}
 .dg{white-space:pre-wrap;font-size:12.5px;color:var(--mute);background:var(--deep);padding:12px;border-radius:12px;margin:0 0 6px;font-family:ui-monospace,Menlo,monospace;word-break:break-word}
 .ct{margin-top:12px;text-align:center;line-height:1.7}
+/* Enveloppes */
+.tk.wide{grid-column:1/-1}
+.tk.wide b{font-size:18px}
+.esum{padding:18px;border-radius:var(--r);background:linear-gradient(165deg,var(--card),var(--s1));border:1px solid var(--line);margin:14px 0}
+.esum .eh b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;margin:4px 0;font-variant-numeric:tabular-nums}
+.esum .eh small{color:var(--mute)}
+.ek{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.ek>div{padding:10px 12px;border-radius:14px;background:var(--fill)}
+.ek .lbl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ek b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec{padding:16px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);margin-bottom:12px}
+.ech{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ecv{text-align:right}.ecv small{display:block;color:var(--mute);font-size:12px}
+.ecv b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.ec .bar{height:8px}.ec .bar i{background:linear-gradient(90deg,#7cc8ff,#4aa8f0)}
+.ec.over .bar i{background:linear-gradient(90deg,#ff7aa2,#ff5c8a)}
+.ecs{color:var(--mute);font-size:13px;margin:10px 0 12px;line-height:1.5}
+.eca{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eca .cbtn{height:44px;font-size:15px}
+.rb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--on);color:var(--sky);font-size:11px;font-weight:700;vertical-align:middle}
+body[data-tab=env] .top,body[data-tab=env] .status{display:none}
+body[data-tab=env] .tp[data-p=env]{display:block}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -530,6 +552,14 @@ html.locked body>*:not(#lock){visibility:hidden}
   <button class="ok pgadd" type="button" id="gAdd">+ Nouvel objectif</button>
 </div></section>
 
+<section class="tp" data-p="env"><div class="wrap">
+  <div class="pg-h"><button type="button" class="ib" data-back aria-label="Retour">‹</button><h1>Enveloppes</h1></div>
+  <div class="mn"><button type="button" class="ib" id="eP" aria-label="Mois précédent">‹</button><b id="eMon"></b><button type="button" class="ib" id="eN" aria-label="Mois suivant">›</button></div>
+  <div id="eSum"></div>
+  <div id="eList"></div>
+  <button class="ok pgadd" type="button" id="eAdd">+ Ajouter une enveloppe</button>
+</div></section>
+
 <nav class="tabs" aria-label="Navigation">
   <button class="tb on" type="button" data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
   <button class="tb" type="button" data-t="ops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Opérations</button>
@@ -600,6 +630,26 @@ html.locked body>*:not(#lock){visibility:hidden}
   <button class="ok" type="submit">Valider</button>
 </form></div>
 
+<div class="ov" id="ovEnv"><form class="sh" id="fEnv" novalidate>
+  <h3><span id="eTitle">Enveloppe</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <label>Catégorie<select id="eCat"></select></label>
+  <label class="amt">Montant alloué (<span id="eCur">FCFA</span>)<input id="eAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <label class="ck2"><input type="checkbox" id="eRoll"> Reporter le solde au mois suivant</label>
+  <div class="lbl" id="eNote" style="margin-bottom:10px"></div>
+  <div class="err" id="eErr"></div>
+  <button class="ok" type="submit">Enregistrer</button>
+  <button class="sec danger" type="button" id="eDel" hidden>Supprimer l’enveloppe</button>
+</form></div>
+
+<div class="ov" id="ovMove"><form class="sh" id="fMove" novalidate>
+  <h3><span>Répartir ou transférer</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <div class="row2"><label>De<select id="mFrom"></select></label><label>Vers<select id="mTo"></select></label></div>
+  <label class="amt">Montant (<span id="mCur">FCFA</span>)<input id="mAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <div class="lbl" id="mHint" style="margin-bottom:10px"></div>
+  <div class="err" id="mErr"></div>
+  <button class="ok" type="submit">Valider</button>
+</form></div>
+
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB" type="button">Annuler</button></div>
 
 <script>
@@ -621,7 +671,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v30";
+const APP_V="v31";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -656,6 +706,7 @@ const status=t=>{$("#status").textContent=t};
 const num=v=>{const n=parseFloat(String(v).replace(/[\s  ]/g,"").replace(",","."));return isFinite(n)?n:0};
 
 function render(){
+  buildSp();
   const m=ym(month),c=esc(settings.cur||"FCFA");
   $("#month").textContent=month.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
   $("#curL").textContent=settings.cur||"FCFA";
@@ -683,9 +734,9 @@ function render(){
    $("#adjN").innerHTML=due?`<div class="nudge"><span>Fin de mois : réajuste ton budget de ${esc(mname(nx))}.</span><span class="hb"><button type="button" id="nudgeR" style="background:var(--sky);color:#06203a">Reconduire</button><button type="button" id="nudgeB">Réajuster</button></span></div>`:"";}
   $("#btot").innerHTML=tot>0?`<div class="bt${used>tot?" over":""}"><div class="r1"><span class="lbl">Budget total du mois</span><b>${fmt(tot)} ${c}</b></div><div class="r1" style="margin-top:6px"><span class="lbl">Dépensé : ${fmt(used)}</span><span class="rs">${used>tot?"+"+fmt(used-tot)+" dépassé":fmt(tot-used)+" restant"}</span></div><div class="bar"><i style="width:${Math.min(100,used/tot*100)}%"></i></div><div class="r1 mg${rev-tot<0?" neg":""}"><span class="lbl">Marge : revenus − budget</span><b>${rev-tot<0?"−":""}${fmt(Math.abs(rev-tot))} ${c}</b></div></div>`:"";
   $("#cats").innerHTML=names.length?names.map(k=>{
-    const s=by[k]||0,lim=num(b[k]),over=lim>0&&s>lim,warn=lim>0&&!over&&s>=lim*.8;
-    const w=lim>0?Math.min(100,s/lim*100):s/maxS*100;
-    return `<div class="cat${over?" over":warn?" warn":""}">${ico(k)}<div class="cb"><div class="cr"><span class="cn">${esc(k)}</span><span class="cv">${fmt(s)} ${lim>0?"<i>/ "+fmt(lim)+"</i>":c}</span></div><div class="bar"><i style="width:${w}%"></i></div><div class="cs">${lim>0?(over?"+"+fmt(s-lim)+" dépassé":fmt(lim-s)+" restant"):"Sans limite"}</div></div></div>`;
+    const s=by[k]||0,base=num(b[k]),lim=base>0?effLim(m,k):0,car=base>0?carry(m,k):0,over=base>0&&s>lim,warn=base>0&&!over&&lim>0&&s>=lim*.8;
+    const w=base>0?(lim>0?Math.min(100,s/lim*100):100):s/maxS*100;
+    return `<div class="cat${over?" over":warn?" warn":""}">${ico(k)}<div class="cb"><div class="cr"><span class="cn">${esc(k)}</span><span class="cv">${fmt(s)} ${base>0?"<i>/ "+fmt(lim)+"</i>":c}</span></div><div class="bar"><i style="width:${w}%"></i></div><div class="cs">${base>0?(over?"+"+fmt(s-lim)+" dépassé":fmt(lim-s)+" restant")+(car?" · report "+(car>0?"+":"−")+fmt(Math.abs(car)):""):"Sans limite"}</div></div></div>`;
   }).join(""):`<div class="empty-s">Aucune dépense ce mois. Fixe des limites avec « Régler ».</div>`;
 
   const hm={};
@@ -717,7 +768,7 @@ function render(){
   renderRec();
   renderIns(m,list,rev,dep,by,b);
   renderTrk();
-  {const tb=document.body.dataset.tab;if(tb==="debts")renderDebts();else if(tb==="goals")renderGoals()}
+  {const tb=document.body.dataset.tab;if(tb==="debts")renderDebts();else if(tb==="goals")renderGoals();else if(tb==="env")renderEnv()}
   if(document.body.dataset.tab==="set"&&$("#sBack").hidden)setRows();
 }
 
@@ -753,6 +804,16 @@ function renderAnalysis(m,by){
       +`</svg><div class="lg"><span><span class="dot" style="background:var(--sky)"></span>Revenus</span><span><span class="dot" style="background:var(--pink)"></span>Dépenses</span></div>`;
   }
 }
+let spIdx={};
+function buildSp(){spIdx={};for(const t of txs){if(t.type==="rev")continue;const k=String(t.date||"").slice(0,7);if(k.length!==7)continue;const o=spIdx[k]||(spIdx[k]={});o[t.cat]=(o[t.cat]||0)+num(t.amt)}}
+const spent=(k,c)=>(spIdx[k]&&spIdx[k][c])||0;
+function carry(m,c){
+  const st=(settings.envRoll||{})[c];if(!st||st>=m)return 0;
+  let tot=0;const [y,mo]=m.split("-");
+  for(let i=1;i<=36;i++){const k=ym(new Date(+y,+mo-1-i,1));if(k<st)break;tot+=num(bud(k)[c])-spent(k,c)}
+  return tot;
+}
+const effLim=(m,c)=>{const base=num(bud(m)[c]);return base>0?Math.max(0,base+carry(m,c)):0};
 const pad2=n=>String(n).padStart(2,"0");
 const dimOf=mk=>{const [y,mo]=mk.split("-");return new Date(+y,+mo,0).getDate()};
 function recOcc(mk){
@@ -779,9 +840,9 @@ function renderIns(m,list,rev,dep,by,b){
   const ok=dom>=3&&(dep>0||upDep>0);
   const t2=`<div class="it"><span class="lbl">Fin de mois</span>`+(ok?`<b class="${projRest<0?"up":"dn"}">${projRest<0?"−":""}${M(Math.abs(projRest))}</b><small>${projRest<0?"dépassement prévu":"reste estimé à ce rythme"}</small>`:`<b>—</b><small>pas assez de données</small>`)+`</div>`;
   const al=[];
-  DEP.forEach(k=>{const lim=num(b[k]);if(!(lim>0))return;const s=by[k]||0;
+  DEP.forEach(k=>{if(!(num(b[k])>0))return;const lim=effLim(m,k),s=by[k]||0;
     if(s>lim)al.push(`<div class="al over">${esc(k)} : budget dépassé${hideAmt?"":" de "+fmt(s-lim)}</div>`);
-    else if(s>=lim*.8)al.push(`<div class="al">${esc(k)} : ${Math.round(s/lim*100)} % du budget utilisé</div>`)});
+    else if(lim>0&&s>=lim*.8)al.push(`<div class="al">${esc(k)} : ${Math.round(s/lim*100)} % du budget utilisé</div>`)});
   box.innerHTML=`<div class="ins">${t1}${t2}</div>`+(al.length?`<div class="als">${al.join("")}</div>`:"");
 }
 function renderRec(){
@@ -870,11 +931,19 @@ function renderTrk(){
   const dl=debts().filter(d=>rem(d)>0),sIn=dl.filter(d=>d.dir==="in").reduce((a,d)=>a+rem(d),0),sOut=dl.filter(d=>d.dir==="out").reduce((a,d)=>a+rem(d),0);
   const late=dl.filter(d=>d.due&&d.due<today()).length,gl=goals(),tt=gl.reduce((a,g)=>a+num(g.target),0),ts=gl.reduce((a,g)=>a+Math.min(num(g.saved),num(g.target)),0);
   const pc=tt>0?Math.round(ts/tt*100):0,M=v=>hideAmt?MASK:fmt(v),cur=esc(settings.cur||"FCFA");
-  const IDEBT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>',IGOAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
+  const IENV='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 8l9 6 9-6"/></svg>',IDEBT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>',IGOAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
   $("#trk").innerHTML=`<div class="trk"><button type="button" class="tk" data-go2="debts"><span class="lbl">${IDEBT}Dettes</span>`
     +(dl.length?`<b>${M(sIn)} ${cur}</b><small>${sOut>0?"Tu dois "+M(sOut):"on te doit"}${late?` · <span class="late">${late} en retard</span>`:""}</small>`:`<b>Aucune</b><small>Suivre prêts et dettes</small>`)
     +`</button><button type="button" class="tk" data-go2="goals"><span class="lbl">${IGOAL}Objectifs</span>`
-    +(gl.length?`<b>${pc} %</b><small>${gl.length} objectif${gl.length>1?"s":""}</small><div class="bar"><i style="width:${pc}%"></i></div>`:`<b>Aucun</b><small>Épargner pour un projet</small>`)+`</button></div>`;
+    +(gl.length?`<b>${pc} %</b><small>${gl.length} objectif${gl.length>1?"s":""}</small><div class="bar"><i style="width:${pc}%"></i></div>`:`<b>Aucun</b><small>Épargner pour un projet</small>`)+`</button><button type="button" class="tk wide" data-go2="env"><span class="lbl">${IENV}Enveloppes</span>${envTile()}</button></div>`;
+}
+function envTile(){
+  const m=ym(month),b=bud(m),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
+  const alloc=DEP.reduce((a,k)=>a+num(b[k]),0);
+  if(!(alloc>0))return`<b>Aucune enveloppe</b><small>Répartis ton revenu par catégorie</small>`;
+  const rev=txs.filter(t=>t.type==="rev"&&String(t.date||"").startsWith(m)).reduce((a,t)=>a+num(t.amt),0),pool=rev-alloc;
+  const left=DEP.reduce((a,k)=>a+(num(b[k])>0?effLim(m,k)-spent(m,k):0),0);
+  return`<b${pool<0?' class="late"':""}>${pool>0?M(pool)+" "+cur+" à répartir":pool<0?"Sur-réparti de "+M(-pool)+" "+cur:"Tout est réparti"}</b><small>Reste dans les enveloppes : ${M(left)} ${cur}</small>`;
 }
 $("#trk").addEventListener("click",e=>{const b=e.target.closest("[data-go2]");if(b)setTab(b.dataset.go2)});
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>setTab("home"));
@@ -931,6 +1000,93 @@ $("#fDep").addEventListener("submit",async e=>{
     toast(pMode==="add"?"Épargne ajoutée":"Retrait enregistré");
   }catch(er){fail(er)}
 });
+
+/* ---- Enveloppes ---- */
+function setBudgetBase(m,fn,monthOnly){
+  const old={...bud(m)},raw=fn({...old}),nb={};
+  Object.keys(raw).forEach(k=>{const v=Math.round(num(raw[k]));if(v>0)nb[k]=v});
+  const by={...(settings.budgetsByMonth||{})};
+  const any=Object.keys(settings.budgets||{}).length||Object.keys(by).length;
+  if(!any&&!monthOnly)return{budgets:nb};
+  by[m]=nb;
+  if(monthOnly){const nx=ym(new Date(+m.slice(0,4),+m.slice(5),1));if(!by[nx])by[nx]=old}
+  return{budgetsByMonth:by};
+}
+function envState(){
+  const m=ym(month),b=bud(m),roll=settings.envRoll||{};
+  const rev=txs.filter(t=>t.type==="rev"&&String(t.date||"").startsWith(m)).reduce((a,t)=>a+num(t.amt),0);
+  const alloc=DEP.reduce((a,k)=>a+num(b[k]),0);
+  return{m,b,roll,rev,alloc,pool:rev-alloc};
+}
+function renderEnv(){
+  const {m,b,roll,rev,alloc,pool}=envState(),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
+  $("#eMon").textContent=mname(month);
+  const ks=DEP.filter(k=>num(b[k])>0||(roll[k]&&roll[k]<m&&carry(m,k)!==0));
+  const rows=ks.map(k=>{const base=num(b[k]),car=carry(m,k),sp=spent(m,k),lim=Math.max(0,base+car),left=base+car-sp;return{k,base,car,sp,lim,left}});
+  const totLeft=rows.reduce((a,r)=>a+r.left,0);
+  const free=DEP.reduce((a,k)=>a+(num(b[k])>0?0:spent(m,k)),0);
+  $("#eSum").innerHTML=`<div class="esum"><div class="eh"><span class="lbl">À répartir</span><b class="${pool>0?"dn":pool<0?"up":""}">${pool===0?"Tout est réparti":(pool<0?"−":"")+M(Math.abs(pool))+" "+cur}</b><small>${rev<=0?"Aucun revenu ce mois : ajoute-en un pour répartir.":pool>0?"de tes revenus ne sont dans aucune enveloppe.":pool<0?"alloués en trop par rapport à tes revenus.":"Chaque franc a son enveloppe."}</small></div>`
+    +`<div class="ek"><div><span class="lbl">Revenus</span><b>${M(rev)}</b></div><div><span class="lbl">Alloué</span><b>${M(alloc)}</b></div><div><span class="lbl">Reste</span><b class="${totLeft<0?"up":""}">${M(totLeft)}</b></div></div>`
+    +`<button class="sec" type="button" id="eMv" style="margin-top:0">Répartir ou transférer</button>`
+    +(free>0?`<div class="lbl" style="margin-top:10px">Dépenses hors enveloppe : ${M(free)} ${cur}</div>`:"")+`</div>`;
+  $("#eList").innerHTML=rows.length?rows.map(r=>`<div class="ec${r.left<0?" over":""}"><div class="ech">${ico(r.k)}<div class="gtx"><b>${esc(r.k)}${roll[r.k]?'<span class="rb">Report</span>':""}</b><small>${r.lim>0?"Plafond du mois : "+M(r.lim):"Plafond épuisé"}</small></div><div class="ecv"><small>Reste</small><b class="${r.left<0?"up":""}">${M(r.left)}</b></div></div><div class="bar"><i style="width:${r.lim>0?Math.min(100,r.sp/r.lim*100):100}%"></i></div><div class="ecs">Alloué ${M(r.base)}${r.car?" · Report "+(r.car>0?"+":"−")+M(Math.abs(r.car)):""} · Dépensé ${M(r.sp)}</div><div class="eca"><button type="button" class="cbtn" data-ea="${esc(r.k)}">Ajuster</button><button type="button" class="cbtn" data-em="${esc(r.k)}">Transférer</button></div></div>`).join(""):`<div class="empty-s">Aucune enveloppe pour ce mois. Crée-en une pour répartir ton revenu.</div>`;
+}
+let eEditCat=null;
+function openEnv(cat){
+  const {m,b,roll}=envState();
+  const free=DEP.filter(k=>!(num(b[k])>0));
+  if(!cat&&!free.length){toast("Toutes les catégories ont déjà une enveloppe");return}
+  eEditCat=cat||null;
+  $("#eCat").innerHTML=(cat?DEP:free).map(k=>`<option${k===cat?" selected":""}>${esc(k)}</option>`).join("");
+  $("#eCat").disabled=!!cat;
+  $("#eTitle").textContent=cat?"Ajuster : "+cat:"Nouvelle enveloppe";$("#eCur").textContent=settings.cur||"FCFA";
+  $("#eAmt").value=cat?grp(num(b[cat])):"";$("#eRoll").checked=!!(cat&&roll[cat]);
+  $("#eNote").textContent="S’applique à partir de "+mname(month)+", comme les budgets des Réglages.";
+  $("#eDel").hidden=!cat;$("#eErr").textContent="";$("#ovEnv").classList.add("on");
+}
+$("#fEnv").addEventListener("submit",e=>{
+  e.preventDefault();if(!store)return;
+  const k=eEditCat||$("#eCat").value,amt=Math.round(num($("#eAmt").value)),m=ym(month);
+  if(!(amt>0)){$("#eErr").textContent="Indique un montant supérieur à 0.";return}
+  const rl={...(settings.envRoll||{})};
+  if($("#eRoll").checked){if(!rl[k])rl[k]=m}else delete rl[k];
+  const patch=setBudgetBase(m,b=>({...b,[k]:amt}),false);
+  close();saveSet({...patch,envRoll:rl});toast("Enveloppe enregistrée");
+});
+$("#eDel").onclick=()=>{
+  if(!eEditCat)return;const k=eEditCat,m=ym(month),rl={...(settings.envRoll||{})};delete rl[k];
+  const patch=setBudgetBase(m,b=>{const c={...b};delete c[k];return c},false);
+  close();saveSet({...patch,envRoll:rl});toast("Enveloppe supprimée");
+};
+function mHint(){
+  const {b,pool}=envState(),f=$("#mFrom").value,av=f==="_"?Math.max(0,pool):num(b[f]);
+  $("#mHint").textContent="Disponible dans « "+(f==="_"?"À répartir":f)+" » : "+fmt(av)+" "+(settings.cur||"FCFA");
+}
+function openMove(from){
+  const {b,pool}=envState();
+  const opt=['<option value="_">À répartir (non affecté)</option>',...DEP.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`)].join("");
+  $("#mFrom").innerHTML=opt;$("#mTo").innerHTML=opt;
+  const f=from||"_";$("#mFrom").value=f;
+  $("#mTo").value=f==="_"?(DEP.find(k=>num(b[k])>0)||DEP[0]):"_";
+  $("#mCur").textContent=settings.cur||"FCFA";
+  $("#mAmt").value=f==="_"&&pool>0?grp(pool):"";$("#mErr").textContent="";mHint();$("#ovMove").classList.add("on");
+}
+$("#mFrom").onchange=mHint;
+$("#fMove").addEventListener("submit",e=>{
+  e.preventDefault();if(!store)return;
+  const {m,b,pool}=envState(),f=$("#mFrom").value,t=$("#mTo").value,amt=Math.round(num($("#mAmt").value));
+  if(f===t){$("#mErr").textContent="Choisis deux enveloppes différentes.";return}
+  if(!(amt>0)){$("#mErr").textContent="Indique un montant supérieur à 0.";return}
+  const av=f==="_"?Math.max(0,pool):num(b[f]);
+  if(amt>av){$("#mErr").textContent="Montant supérieur à ce qui est disponible ("+fmt(av)+").";return}
+  const patch=setBudgetBase(m,b=>{const c={...b};if(f!=="_")c[f]=num(c[f])-amt;if(t!=="_")c[t]=num(c[t])+amt;return c},true);
+  close();saveSet(patch);toast("Transfert effectué");
+});
+$("#eAdd").onclick=()=>openEnv();
+$("#eSum").addEventListener("click",e=>{if(e.target.id==="eMv")openMove()});
+$("#eList").addEventListener("click",e=>{const a=e.target.closest("[data-ea]"),t=e.target.closest("[data-em]");if(a)openEnv(a.dataset.ea);else if(t)openMove(t.dataset.em)});
+$("#eP").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
+$("#eN").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
 
 function localStore(){
   const K="budget-v1";let d={tx:{},settings:null};
@@ -1010,8 +1166,8 @@ applyTheme(themePref());
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#next").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
 $("#add").onclick=()=>{close();openTx()};
-function syncTabs(){const ct=document.body.dataset.tab,hl=(ct==="debts"||ct==="goals")?"home":ct;document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=b.dataset.t===hl;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
-function setTab(t){close();document.body.dataset.tab=t;syncTabs();if(t==="set"){fillSet();setSet("")}if(t==="debts")renderDebts();if(t==="goals")renderGoals();scrollTo(0,0)}
+function syncTabs(){const ct=document.body.dataset.tab,hl=(ct==="debts"||ct==="goals"||ct==="env")?"home":ct;document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=b.dataset.t===hl;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+function setTab(t){close();document.body.dataset.tab=t;syncTabs();if(t==="set"){fillSet();setSet("")}if(t==="debts")renderDebts();if(t==="goals")renderGoals();if(t==="env")renderEnv();scrollTo(0,0)}
 document.querySelectorAll(".tb[data-t]").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $("#openSet").onclick=()=>openSet("bud");
 $("#bPrev").onclick=()=>{month.setMonth(month.getMonth()-1);render();fillBud()};
@@ -1022,7 +1178,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
-document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt")){const v=grp(t.value);if(v!==t.value)t.value=v}});
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt,#eAmt,#mAmt")){const v=grp(t.value);if(v!==t.value)t.value=v}});
 const LK="budget-lock";
 const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -1154,7 +1310,7 @@ $("#fTx").addEventListener("submit",async e=>{
   const old=editId&&txs.find(x=>x.id===editId);
   const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{})};
   let warn="";
-  if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat]);if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
+  if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat])>0?effLim(mk,t.cat):0;if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
   const id=editId||store.newId();close();
   if(date.slice(0,7)!==ym(month)){const[y,m]=date.split("-");month.setFullYear(+y,+m-1,1)}
   try{await store.put(id,t);toast((editId?"Opération modifiée":"Opération ajoutée")+(warn?" · "+warn:""))}catch(er){fail(er)}
@@ -1211,7 +1367,7 @@ $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
     for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now()})}
-    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
+    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],envRoll:d.settings.envRoll||settings.envRoll||{},debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
