@@ -70,6 +70,7 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .bt{padding:14px 16px;border-radius:14px;background:var(--card);margin-bottom:12px}
 .bt .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .bt b{font-size:22px;font-weight:600;white-space:nowrap}
+.bt .mg{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);align-items:center}.bt .mg b{font-size:18px;color:var(--sky)}.bt .mg.neg b{color:var(--pink)}
 .bt .bar{height:8px;margin-top:10px;background:var(--line)}
 .bt .bar i{background:var(--sky);border-radius:4px}
 .bt.over .bar i,.bt.over .rs{color:var(--pink);background:var(--pink)}
@@ -240,7 +241,7 @@ function render(){
   {const now=new Date(),nm=ym(now),pm=ym(new Date(now.getFullYear(),now.getMonth()-1,1)),nx=new Date(month.getFullYear(),month.getMonth()+1,1);
    const due=!(settings.budgetsByMonth||{})[ym(nx)]&&((m===nm&&now.getDate()>=25)||(m===pm&&now.getDate()<=7));
    $("#adjN").innerHTML=due?`<div class="nudge"><span>Fin de mois : réajuste ton budget de ${esc(mname(nx))}.</span><span class="hb"><button type="button" id="nudgeR" style="background:var(--sky);color:#06203a">Reconduire</button><button type="button" id="nudgeB">Réajuster</button></span></div>`:"";}
-  $("#btot").innerHTML=tot>0?`<div class="bt${used>tot?" over":""}"><div class="r1"><span class="lbl">Budget total du mois</span><b>${fmt(tot)} ${c}</b></div><div class="r1" style="margin-top:6px"><span class="lbl">Dépensé : ${fmt(used)}</span><span class="rs">${used>tot?"+"+fmt(used-tot)+" dépassé":fmt(tot-used)+" restant"}</span></div><div class="bar"><i style="width:${Math.min(100,used/tot*100)}%"></i></div></div>`:"";
+  $("#btot").innerHTML=tot>0?`<div class="bt${used>tot?" over":""}"><div class="r1"><span class="lbl">Budget total du mois</span><b>${fmt(tot)} ${c}</b></div><div class="r1" style="margin-top:6px"><span class="lbl">Dépensé : ${fmt(used)}</span><span class="rs">${used>tot?"+"+fmt(used-tot)+" dépassé":fmt(tot-used)+" restant"}</span></div><div class="bar"><i style="width:${Math.min(100,used/tot*100)}%"></i></div><div class="r1 mg${rev-tot<0?" neg":""}"><span class="lbl">Marge : revenus − budget</span><b>${rev-tot<0?"−":""}${fmt(Math.abs(rev-tot))} ${c}</b></div></div>`:"";
   $("#cats").innerHTML=names.length?names.map(k=>{
     const s=by[k]||0,lim=num(b[k]),over=lim>0&&s>lim;
     const w=lim>0?Math.min(100,s/lim*100):s/maxS*100;
