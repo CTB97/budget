@@ -67,6 +67,13 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .hm .t{flex:1;text-transform:capitalize}.hm .t small{display:block;color:var(--mute);font-size:14px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm .a{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sky)}.hm .a.n{color:var(--pink)}
 .hm.cur .t{color:var(--sky)}
+.bt{padding:14px 16px;border-radius:14px;background:var(--card);margin-bottom:12px}
+.bt .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.bt b{font-size:22px;font-weight:600;white-space:nowrap}
+.bt .bar{height:8px;margin-top:10px;background:var(--line)}
+.bt .bar i{background:var(--sky);border-radius:4px}
+.bt.over .bar i,.bt.over .rs{color:var(--pink);background:var(--pink)}
+.bt.over .rs{background:none}
 .hab{margin-top:22px;padding:16px;border-radius:16px;background:var(--card)}
 .hab h2{font-size:18px;margin:0 0 4px}
 .hr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -127,6 +134,7 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 
 <section class="band d"><div class="wrap">
   <h2>Budgets par catégorie <button id="openSet">Régler</button></h2>
+  <div id="btot"></div>
   <div id="cats"></div>
 </div></section>
 
@@ -210,6 +218,8 @@ function render(){
   const b=settings.budgets||{};
   const names=[...DEP.filter(k=>by[k]||b[k]),...Object.keys(by).filter(k=>!DEP.includes(k))];
   const maxS=Math.max(1,...Object.values(by));
+  const tot=DEP.reduce((a,k)=>a+num(b[k]),0),used=DEP.reduce((a,k)=>a+(num(b[k])>0?(by[k]||0):0),0);
+  $("#btot").innerHTML=tot>0?`<div class="bt${used>tot?" over":""}"><div class="r1"><span class="lbl">Budget total du mois</span><b>${fmt(tot)} ${c}</b></div><div class="r1" style="margin-top:6px"><span class="lbl">Dépensé : ${fmt(used)}</span><span class="rs">${used>tot?"+"+fmt(used-tot)+" dépassé":fmt(tot-used)+" restant"}</span></div><div class="bar"><i style="width:${Math.min(100,used/tot*100)}%"></i></div></div>`:"";
   $("#cats").innerHTML=names.length?names.map(k=>{
     const s=by[k]||0,lim=num(b[k]),over=lim>0&&s>lim;
     const w=lim>0?Math.min(100,s/lim*100):s/maxS*100;
