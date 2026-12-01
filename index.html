@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2540">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
    LAYOUT: trois bandes sur un même axe : solde, budgets, opérations */
 :root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--card:#123453;--ink:#fff;--mute:#a5bccf;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(143,211,255,.16)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .wrap{max-width:640px;margin:0 auto;padding:0 max(5vw,16px)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -82,7 +82,7 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .nudge button{border:0;border-radius:10px;background:var(--pink);color:#fff;font-weight:700;height:40px;padding:0 14px;white-space:nowrap}
 .ar{padding:8px 0;border-bottom:1px solid var(--line)}
 .ar input{display:block;width:100%;height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);text-align:right;font-size:16px}
-.hb{display:flex;gap:4px;align-items:baseline}
+.hb{display:flex;gap:18px;align-items:baseline}
 #lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 html.locked #lock{display:flex}
 html.locked body>*:not(#lock){visibility:hidden}
@@ -125,7 +125,16 @@ label.ck small{display:block;color:var(--mute);font-size:14px}
 .hs select,.hs input{height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);font-size:16px;width:100%}
 .hs .hn{grid-column:1/3}
 .hs .xx{height:44px;border:0;background:none;color:var(--mute);font-size:22px}
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));background:var(--pink);color:#fff;border:0;border-radius:30px;padding:0 28px;height:56px;font-weight:700;font-size:17px;box-shadow:0 10px 28px rgba(0,0,0,.4);z-index:5}
+.tp{display:none}
+body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 6px max(8px,env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;background:none;color:var(--mute);font-size:11px;font-weight:600}
+.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb.on{color:var(--sky)}
+.tb.add{color:#fff;position:relative}
+.tb.add span.c{width:56px;height:56px;border-radius:50%;background:var(--pink);display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 22px rgba(0,0,0,.45);border:4px solid var(--deep)}
+.tb.add svg{width:28px;height:28px;stroke-width:2.4}
+.tb.add small{font-size:11px;color:var(--mute);font-weight:600}
 .ov{position:fixed;inset:0;background:rgba(3,12,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .ov.on{display:flex}
 .sh{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(5vw,18px) max(24px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -144,12 +153,12 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 .sec{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;background:none;margin-top:10px}
 .bl{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center;padding:4px 0}
 .bl input{height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--deep);text-align:right;font-size:16px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#fff;color:#0a2540;border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#fff;color:#0a2540;border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:92vw}
 .toast.on{display:flex}
 .toast button{border:0;background:none;color:#c2185b;font-weight:700;height:40px;padding:0 10px}
 .status{font-size:13px;color:var(--mute);text-align:center;padding:4px 0 0;min-height:1em}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-</style></head><body>
+</style></head><body data-tab="home">
 <div id="lock"><div style="font-size:56px" aria-hidden="true">🔒</div><div style="font-size:22px;font-weight:600">Mon budget</div><div class="lbl">Verrouillé</div><button class="ok" id="lockB" type="button" style="max-width:320px">Déverrouiller</button><div class="err" id="lockE"></div></div>
 
 <div class="wrap">
@@ -159,7 +168,7 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
     <button class="ib" id="next" aria-label="Mois suivant">›</button>
   </div>
   <div class="status" id="status"></div>
-  <section class="hero">
+  <section class="hero tp" data-p="home">
     <div class="lr"><span class="lbl">Reste ce mois</span><button class="eye" id="eye" type="button" aria-pressed="false" aria-label="Masquer les montants"></button></div>
     <div class="big" id="rest">0<small>FCFA</small></div>
     <div class="bar" id="bar"><i id="barfill" style="width:0"></i></div>
@@ -170,24 +179,24 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
       <div><span class="lbl"><span class="dot" style="background:var(--pink)"></span>Dépenses</span><b id="dep">0</b></div>
     </div>
   </section>
-  <div id="hab"></div>
+  <div id="hab" class="tp" data-p="home"></div>
 </div>
 
-<section class="band d"><div class="wrap">
+<section class="band d tp" data-p="home"><div class="wrap">
   <h2>Budgets par catégorie <span class="hb"><button id="openAdj">Réajuster</button><button id="openSet">Régler</button></span></h2>
   <div id="adjN"></div>
   <div id="btot"></div>
   <div id="cats"></div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band tp" data-p="an"><div class="wrap">
   <h2>Analyse du mois</h2>
   <div class="an" id="cmp"></div>
   <div class="an" id="donut"></div>
   <div class="an tr" id="trend"></div>
 </div></section>
 
-<section class="band d"><div class="wrap">
+<section class="band tp" data-p="ops"><div class="wrap">
   <h2>Opérations</h2>
   <div class="flt">
     <input id="q" type="search" placeholder="Rechercher : note, catégorie, montant" aria-label="Rechercher">
@@ -201,12 +210,18 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
   <div id="list"></div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band d tp" data-p="an"><div class="wrap">
   <h2>Historique par mois</h2>
   <div id="hist"></div>
 </div></section>
 
-<button class="fab" id="add">+ Ajouter</button>
+<nav class="tabs" aria-label="Navigation">
+  <button class="tb on" type="button" data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
+  <button class="tb" type="button" data-t="ops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Opérations</button>
+  <button class="tb add" id="add" type="button" aria-label="Ajouter une opération"><span class="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><small>Ajouter</small></button>
+  <button class="tb" type="button" data-t="an"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse</button>
+  <button class="tb" type="button" id="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+</nav>
 
 <div class="ov" id="ovTx"><form class="sh" id="fTx" novalidate>
   <h3><span id="txTitle">Nouvelle opération</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
@@ -427,6 +442,9 @@ $("#eye").onclick=()=>{hideAmt=!hideAmt;try{localStorage.setItem("budget-hide",h
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#next").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
 $("#add").onclick=()=>openTx();
+function setTab(t){document.body.dataset.tab=t;document.querySelectorAll(".tb[data-t]").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});scrollTo(0,0)}
+document.querySelectorAll(".tb[data-t]").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+$("#tSet").onclick=()=>openSet();
 $("#openSet").onclick=openSet;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
 document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)close()}));
