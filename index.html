@@ -56,7 +56,9 @@ h2 button{background:none;border:0;color:var(--sky);font-size:15px;padding:10px 
 .cat.over .bar i{background:var(--pink)}
 .cat.over .cr span:last-child{color:var(--pink)}
 .empty-s{color:var(--mute);font-size:15px;padding:6px 0}
-.day{font-size:13px;color:var(--mute);margin:18px 0 4px;text-transform:capitalize}
+.day{font-size:13px;color:var(--mute);margin:18px 0 4px;display:flex;justify-content:space-between;gap:10px}
+.day span:first-child{text-transform:capitalize}
+.day span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tx{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 .tx button.m{flex:1;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:10px 0;min-height:52px}
 .tx .t{flex:1}.tx .t small{display:block;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -162,6 +164,7 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
     <div class="big" id="rest">0<small>FCFA</small></div>
     <div class="bar" id="bar"><i id="barfill" style="width:0"></i></div>
     <div class="note" id="barnote"></div>
+    <div class="note" id="todayN" style="margin-top:2px"></div>
     <div class="kpi">
       <div><span class="lbl"><span class="dot" style="background:var(--sky)"></span>Revenus</span><b id="rev">0</b></div>
       <div><span class="lbl"><span class="dot" style="background:var(--pink)"></span>Dépenses</span><b id="dep">0</b></div>
@@ -284,6 +287,8 @@ function render(){
   $("#eye").innerHTML=hideAmt?EYEOFF:EYE;$("#eye").setAttribute("aria-pressed",hideAmt);$("#eye").setAttribute("aria-label",hideAmt?"Afficher les montants":"Masquer les montants");
   r.classList.toggle("neg",rest<0&&!hideAmt);
   $("#rev").textContent=hideAmt?MASK:fmt(rev);$("#dep").textContent=hideAmt?MASK:fmt(dep);
+  {const td=today(),sp=txs.filter(t=>t.date===td&&t.type!=="rev").reduce((a,t)=>a+num(t.amt),0);
+   $("#todayN").textContent=m===td.slice(0,7)&&!hideAmt?"Aujourd’hui : "+(sp>0?fmt(sp)+" "+(settings.cur||"FCFA")+" dépensé":"rien dépensé pour l’instant"):"";}
   $("#bar").classList.toggle("empty",!rev&&!dep);
   $("#barfill").style.width=(rev>0?Math.min(100,dep/rev*100):dep>0?100:0)+"%";
   $("#barnote").textContent=rev>0?Math.round(dep/rev*100)+" % des revenus dépensés":dep>0?"Aucun revenu enregistré ce mois":"Rien d’enregistré ce mois. Touche « Ajouter » pour commencer.";
@@ -318,9 +323,10 @@ function render(){
   if(fActive){const fr=fl.filter(t=>t.type==="rev").reduce((a,t)=>a+num(t.amt),0),fd=fl.filter(t=>t.type!=="rev").reduce((a,t)=>a+num(t.amt),0);
     $("#fsum").textContent=fl.length+" opération"+(fl.length>1?"s":"")+(hideAmt?"":" · dépenses "+fmt(fd)+" · revenus "+fmt(fr));}else $("#fsum").textContent="";
   const sorted=[...fl].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0));
+  const dd={};sorted.forEach(t=>{if(t.type!=="rev")dd[t.date]=(dd[t.date]||0)+num(t.amt)});
   let html="",last="";
   for(const t of sorted){
-    if(t.date!==last){last=t.date;html+=`<div class="day">${esc(new Date(t.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",...(fall?{year:"numeric"}:{})}))}</div>`}
+    if(t.date!==last){last=t.date;html+=`<div class="day"><span>${esc(new Date(t.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",...(fall?{year:"numeric"}:{})}))}</span><span>${dd[t.date]&&!hideAmt?"Dépensé : "+fmt(dd[t.date])+" "+c:""}</span></div>`}
     const rv=t.type==="rev";
     html+=`<div class="tx"><button class="m" data-e="${esc(t.id)}"><span class="t">${esc(t.cat)}${t.note?`<small>${esc(t.note)}</small>`:""}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button><button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button></div>`;
   }
