@@ -634,7 +634,7 @@ html.locked body>*:not(#lock){visibility:hidden}
   <h3><span id="eTitle">Enveloppe</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
   <label>Catégorie<select id="eCat"></select></label>
   <label class="amt">Montant alloué (<span id="eCur">FCFA</span>)<input id="eAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-  <label class="ck2"><input type="checkbox" id="eRoll"> Reporter le solde au mois suivant</label>
+  <label class="ck2"><input type="checkbox" id="eRoll"> Reporter automatiquement le solde au mois suivant</label>
   <div class="lbl" id="eNote" style="margin-bottom:10px"></div>
   <div class="err" id="eErr"></div>
   <button class="ok" type="submit">Enregistrer</button>
@@ -671,7 +671,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v31";
+const APP_V="v32";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -807,8 +807,10 @@ function renderAnalysis(m,by){
 let spIdx={};
 function buildSp(){spIdx={};for(const t of txs){if(t.type==="rev")continue;const k=String(t.date||"").slice(0,7);if(k.length!==7)continue;const o=spIdx[k]||(spIdx[k]={});o[t.cat]=(o[t.cat]||0)+num(t.amt)}}
 const spent=(k,c)=>(spIdx[k]&&spIdx[k][c])||0;
+const ENV_AUTO_FROM="2026-12";
+function rollStart(c){const r=(settings.envRoll||{})[c];if(r==="off")return"";if(r)return r;return settings.envAuto===false?"":ENV_AUTO_FROM}
 function carry(m,c){
-  const st=(settings.envRoll||{})[c];if(!st||st>=m)return 0;
+  const st=rollStart(c);if(!st||st>=m)return 0;
   let tot=0;const [y,mo]=m.split("-");
   for(let i=1;i<=36;i++){const k=ym(new Date(+y,+mo-1-i,1));if(k<st)break;tot+=num(bud(k)[c])-spent(k,c)}
   return tot;
@@ -1019,28 +1021,32 @@ function envState(){
   return{m,b,roll,rev,alloc,pool:rev-alloc};
 }
 function renderEnv(){
-  const {m,b,roll,rev,alloc,pool}=envState(),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
+  const {m,b,rev,alloc,pool}=envState(),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
   $("#eMon").textContent=mname(month);
-  const ks=DEP.filter(k=>num(b[k])>0||(roll[k]&&roll[k]<m&&carry(m,k)!==0));
+  const ks=DEP.filter(k=>num(b[k])>0||(rollStart(k)&&rollStart(k)<m&&carry(m,k)!==0));
   const rows=ks.map(k=>{const base=num(b[k]),car=carry(m,k),sp=spent(m,k),lim=Math.max(0,base+car),left=base+car-sp;return{k,base,car,sp,lim,left}});
   const totLeft=rows.reduce((a,r)=>a+r.left,0);
   const free=DEP.reduce((a,k)=>a+(num(b[k])>0?0:spent(m,k)),0);
+  const nx=new Date(month.getFullYear(),month.getMonth()+1,1),nxm=ym(nx);
+  const fwd=rows.filter(r=>rollStart(r.k)&&rollStart(r.k)<=m).reduce((a,r)=>a+r.left,0),nFwd=rows.filter(r=>rollStart(r.k)&&rollStart(r.k)<=m).length;
   $("#eSum").innerHTML=`<div class="esum"><div class="eh"><span class="lbl">À répartir</span><b class="${pool>0?"dn":pool<0?"up":""}">${pool===0?"Tout est réparti":(pool<0?"−":"")+M(Math.abs(pool))+" "+cur}</b><small>${rev<=0?"Aucun revenu ce mois : ajoute-en un pour répartir.":pool>0?"de tes revenus ne sont dans aucune enveloppe.":pool<0?"alloués en trop par rapport à tes revenus.":"Chaque franc a son enveloppe."}</small></div>`
     +`<div class="ek"><div><span class="lbl">Revenus</span><b>${M(rev)}</b></div><div><span class="lbl">Alloué</span><b>${M(alloc)}</b></div><div><span class="lbl">Reste</span><b class="${totLeft<0?"up":""}">${M(totLeft)}</b></div></div>`
     +`<button class="sec" type="button" id="eMv" style="margin-top:0">Répartir ou transférer</button>`
-    +(free>0?`<div class="lbl" style="margin-top:10px">Dépenses hors enveloppe : ${M(free)} ${cur}</div>`:"")+`</div>`;
-  $("#eList").innerHTML=rows.length?rows.map(r=>`<div class="ec${r.left<0?" over":""}"><div class="ech">${ico(r.k)}<div class="gtx"><b>${esc(r.k)}${roll[r.k]?'<span class="rb">Report</span>':""}</b><small>${r.lim>0?"Plafond du mois : "+M(r.lim):"Plafond épuisé"}</small></div><div class="ecv"><small>Reste</small><b class="${r.left<0?"up":""}">${M(r.left)}</b></div></div><div class="bar"><i style="width:${r.lim>0?Math.min(100,r.sp/r.lim*100):100}%"></i></div><div class="ecs">Alloué ${M(r.base)}${r.car?" · Report "+(r.car>0?"+":"−")+M(Math.abs(r.car)):""} · Dépensé ${M(r.sp)}</div><div class="eca"><button type="button" class="cbtn" data-ea="${esc(r.k)}">Ajuster</button><button type="button" class="cbtn" data-em="${esc(r.k)}">Transférer</button></div></div>`).join(""):`<div class="empty-s">Aucune enveloppe pour ce mois. Crée-en une pour répartir ton revenu.</div>`;
+    +(free>0?`<div class="lbl" style="margin-top:10px">Dépenses hors enveloppe : ${M(free)} ${cur}</div>`:"")
+    +`<label class="ck2" style="margin-top:14px"><input type="checkbox" id="eAuto"${settings.envAuto===false?"":" checked"}> Report automatique à la fin du mois</label>`
+    +`<div class="lbl">${settings.envAuto===false?"Désactivé : les restes ne passent pas au mois suivant, sauf enveloppes activées une à une (Ajuster).":nFwd?"À la fin de "+esc(mname(month))+", "+(hideAmt?"les restes":"<b>"+(fwd<0?"−":"+")+fmt(Math.abs(fwd))+" "+cur+"</b>")+" seront reportés sur "+esc(mname(nx))+" ("+nFwd+" enveloppe"+(nFwd>1?"s":"")+"). Un dépassement se déduit.":"Les restes de chaque enveloppe passent au mois suivant. Un dépassement se déduit."}</div></div>`;
+  $("#eList").innerHTML=rows.length?rows.map(r=>`<div class="ec${r.left<0?" over":""}"><div class="ech">${ico(r.k)}<div class="gtx"><b>${esc(r.k)}${rollStart(r.k)?'<span class="rb">Report</span>':""}</b><small>${r.lim>0?"Plafond du mois : "+M(r.lim):"Plafond épuisé"}</small></div><div class="ecv"><small>Reste</small><b class="${r.left<0?"up":""}">${M(r.left)}</b></div></div><div class="bar"><i style="width:${r.lim>0?Math.min(100,r.sp/r.lim*100):100}%"></i></div><div class="ecs">Alloué ${M(r.base)}${r.car?" · Report "+(r.car>0?"+":"−")+M(Math.abs(r.car)):""} · Dépensé ${M(r.sp)}</div><div class="eca"><button type="button" class="cbtn" data-ea="${esc(r.k)}">Ajuster</button><button type="button" class="cbtn" data-em="${esc(r.k)}">Transférer</button></div></div>`).join(""):`<div class="empty-s">Aucune enveloppe pour ce mois. Crée-en une pour répartir ton revenu.</div>`;
 }
 let eEditCat=null;
 function openEnv(cat){
-  const {m,b,roll}=envState();
+  const {m,b}=envState();
   const free=DEP.filter(k=>!(num(b[k])>0));
   if(!cat&&!free.length){toast("Toutes les catégories ont déjà une enveloppe");return}
   eEditCat=cat||null;
   $("#eCat").innerHTML=(cat?DEP:free).map(k=>`<option${k===cat?" selected":""}>${esc(k)}</option>`).join("");
   $("#eCat").disabled=!!cat;
   $("#eTitle").textContent=cat?"Ajuster : "+cat:"Nouvelle enveloppe";$("#eCur").textContent=settings.cur||"FCFA";
-  $("#eAmt").value=cat?grp(num(b[cat])):"";$("#eRoll").checked=!!(cat&&roll[cat]);
+  $("#eAmt").value=cat?grp(num(b[cat])):"";$("#eRoll").checked=cat?!!rollStart(cat):settings.envAuto!==false;
   $("#eNote").textContent="S’applique à partir de "+mname(month)+", comme les budgets des Réglages.";
   $("#eDel").hidden=!cat;$("#eErr").textContent="";$("#ovEnv").classList.add("on");
 }
@@ -1048,8 +1054,9 @@ $("#fEnv").addEventListener("submit",e=>{
   e.preventDefault();if(!store)return;
   const k=eEditCat||$("#eCat").value,amt=Math.round(num($("#eAmt").value)),m=ym(month);
   if(!(amt>0)){$("#eErr").textContent="Indique un montant supérieur à 0.";return}
-  const rl={...(settings.envRoll||{})};
-  if($("#eRoll").checked){if(!rl[k])rl[k]=m}else delete rl[k];
+  const rl={...(settings.envRoll||{})},auto=settings.envAuto!==false;
+  if($("#eRoll").checked){if(auto)delete rl[k];else if(!rl[k]||rl[k]==="off")rl[k]=m}
+  else{if(auto)rl[k]="off";else delete rl[k]}
   const patch=setBudgetBase(m,b=>({...b,[k]:amt}),false);
   close();saveSet({...patch,envRoll:rl});toast("Enveloppe enregistrée");
 });
@@ -1084,6 +1091,7 @@ $("#fMove").addEventListener("submit",e=>{
 });
 $("#eAdd").onclick=()=>openEnv();
 $("#eSum").addEventListener("click",e=>{if(e.target.id==="eMv")openMove()});
+$("#eSum").addEventListener("change",e=>{if(e.target.id==="eAuto"){saveSet({envAuto:e.target.checked});toast(e.target.checked?"Report automatique activé":"Report automatique désactivé")}});
 $("#eList").addEventListener("click",e=>{const a=e.target.closest("[data-ea]"),t=e.target.closest("[data-em]");if(a)openEnv(a.dataset.ea);else if(t)openMove(t.dataset.em)});
 $("#eP").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#eN").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
@@ -1367,7 +1375,7 @@ $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
     for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now()})}
-    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],envRoll:d.settings.envRoll||settings.envRoll||{},debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
+    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],envRoll:d.settings.envRoll||settings.envRoll||{},envAuto:d.settings.envAuto!==undefined?d.settings.envAuto:settings.envAuto,debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
