@@ -88,6 +88,29 @@ html.locked body>*:not(#lock){visibility:hidden}
 .eye{width:44px;height:44px;margin:-10px 0;border:0;background:none;color:var(--mute);display:grid;place-items:center;border-radius:50%}
 .eye:hover{background:var(--card)}
 .eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.an{margin-bottom:26px}
+.an h3{font-size:16px;font-weight:600;margin:0 0 10px;color:var(--mute)}
+.cp{padding:14px 16px;border-radius:14px;background:var(--card)}
+.cl{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cl:last-child{border:0}
+.cl span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.up{color:var(--pink)}.dn{color:var(--sky)}
+.dw{display:flex;gap:18px;align-items:center}
+.dw svg{width:132px;height:132px;flex:none}
+.dl{flex:1;font-size:14px}
+.dl div{display:flex;gap:8px;align-items:center;padding:3px 0}
+.dl i{width:10px;height:10px;border-radius:3px;flex:none}
+.dl span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl span.v{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr svg{width:100%;height:auto;display:block}
+.tr .tm{cursor:pointer;opacity:.55}.tr .tm.cur{opacity:1}
+.tr text{fill:var(--mute);font-size:9px;text-anchor:middle}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
+.flt{margin-bottom:6px}
+.flt input[type=search],.flt select{display:block;width:100%;height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--deep);font-size:16px;margin-bottom:10px}
+.flt .row2 select{margin-bottom:10px}
+label.ck2{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:var(--ink);font-size:15px;cursor:pointer}
+label.ck2 input{width:22px;height:22px;margin:0}
 .hab{margin-top:22px;padding:16px;border-radius:16px;background:var(--card)}
 .hab h2{font-size:18px;margin:0 0 4px}
 .hr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -155,11 +178,27 @@ label input,label select{display:block;width:100%;margin-top:5px;height:48px;pad
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Opérations</h2>
-  <div id="list"></div>
+  <h2>Analyse du mois</h2>
+  <div class="an" id="cmp"></div>
+  <div class="an" id="donut"></div>
+  <div class="an tr" id="trend"></div>
 </div></section>
 
 <section class="band d"><div class="wrap">
+  <h2>Opérations</h2>
+  <div class="flt">
+    <input id="q" type="search" placeholder="Rechercher : note, catégorie, montant" aria-label="Rechercher">
+    <div class="row2">
+      <select id="fc" aria-label="Catégorie"><option value="">Toutes catégories</option></select>
+      <select id="ft" aria-label="Type"><option value="">Dépenses et revenus</option><option value="dep">Dépenses</option><option value="rev">Revenus</option></select>
+    </div>
+    <label class="ck2"><input type="checkbox" id="fa"> Chercher dans tous les mois</label>
+    <div class="lbl" id="fsum"></div>
+  </div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
   <h2>Historique par mois</h2>
   <div id="hist"></div>
 </div></section>
@@ -226,6 +265,7 @@ const ds=d=>ym(d)+"-"+String(d.getDate()).padStart(2,"0");
 const grp=s=>{s=String(s).replace(/[^\d.,]/g,"");const i=s.search(/[.,]/);const a=(i<0?s:s.slice(0,i)).replace(/\D/g,"").replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");return i<0?a:a+","+s.slice(i+1).replace(/[.,]/g,"")};
 const bud=m=>{const bm=settings.budgetsByMonth||{},ks=Object.keys(bm).filter(k=>k<=m).sort();return ks.length?bm[ks[ks.length-1]]||{}:(settings.budgets||{})};
 const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 const MASK="••••";
@@ -272,17 +312,55 @@ function render(){
     return `<button class="hm${k===m?" cur":""}" data-m="${k}"><span class="t">${esc(new Date(+y,+mo-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}<small>Revenus ${fmt(o.rev)} · Dépenses ${fmt(o.dep)}</small></span><span class="a${r<0?" n":""}">${r<0?"−":""}${fmt(Math.abs(r))} ${c}</span></button>`;
   }).join(""):`<div class="empty-s">L’historique apparaîtra dès la première opération.</div>`;
 
-  const sorted=[...list].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0));
+  const nz=s=>String(s).toLowerCase().replace(/[\s\u00a0\u202f]/g,"");
+  const qn=nz(fq),fActive=!!(qn||fcat||ftype||fall);
+  const fl=(fall?txs:list).filter(t=>(!ftype||(ftype==="rev")===(t.type==="rev"))&&(!fcat||t.cat===fcat)&&(!qn||nz(t.cat+" "+(t.note||"")+" "+num(t.amt)+" "+fmt(num(t.amt))).includes(qn)));
+  if(fActive){const fr=fl.filter(t=>t.type==="rev").reduce((a,t)=>a+num(t.amt),0),fd=fl.filter(t=>t.type!=="rev").reduce((a,t)=>a+num(t.amt),0);
+    $("#fsum").textContent=fl.length+" opération"+(fl.length>1?"s":"")+(hideAmt?"":" · dépenses "+fmt(fd)+" · revenus "+fmt(fr));}else $("#fsum").textContent="";
+  const sorted=[...fl].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0));
   let html="",last="";
   for(const t of sorted){
-    if(t.date!==last){last=t.date;html+=`<div class="day">${esc(new Date(t.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div>`}
+    if(t.date!==last){last=t.date;html+=`<div class="day">${esc(new Date(t.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",...(fall?{year:"numeric"}:{})}))}</div>`}
     const rv=t.type==="rev";
     html+=`<div class="tx"><button class="m" data-e="${esc(t.id)}"><span class="t">${esc(t.cat)}${t.note?`<small>${esc(t.note)}</small>`:""}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button><button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button></div>`;
   }
-  $("#list").innerHTML=html||`<div class="empty-s">Aucune opération pour ce mois.</div>`;
+  $("#list").innerHTML=html||`<div class="empty-s">${fActive?"Aucun résultat.":"Aucune opération pour ce mois."}</div>`;
+  renderAnalysis(m,by);
   renderHab();
 }
 
+const PAL=["#8fd3ff","#ff5c8a","#ffd166","#7ae7c7","#b794f6","#ffa94d","#94a3b8"];
+function renderAnalysis(m,by){
+  const [y,mo]=m.split("-"),c=esc(settings.cur||"FCFA");
+  const sums=k=>{const bc={};let rev=0,dep=0;txs.forEach(t=>{if(!String(t.date||"").startsWith(k))return;if(t.type==="rev")rev+=num(t.amt);else{dep+=num(t.amt);bc[t.cat]=(bc[t.cat]||0)+num(t.amt)}});return{bc,rev,dep}};
+  const pd=new Date(+y,+mo-2,1),a=sums(m),p=sums(ym(pd));
+  const pct=(x,q)=>q>0?(x>=q?"+":"−")+Math.round(Math.abs(x-q)/q*100)+" %":(x>0?"nouveau":"—");
+  const val=(x,q,badUp)=>{const cls=x===q?"":((x>q)===badUp?"up":"dn");return `<span class="${cls}">${pct(x,q)}${hideAmt?"":" · "+fmt(x)+" contre "+fmt(q)}</span>`};
+  if(!p.dep&&!p.rev)$("#cmp").innerHTML=(a.dep||a.rev)?`<h3>Par rapport à ${esc(mname(pd))}</h3><div class="empty-s">Aucune donnée le mois précédent pour comparer.</div>`:"";
+  else{
+    const cats=[...new Set([...Object.keys(a.bc),...Object.keys(p.bc)])].map(k=>({k,x:a.bc[k]||0,q:p.bc[k]||0})).filter(o=>o.x!==o.q).sort((u,v)=>Math.abs(v.x-v.q)-Math.abs(u.x-u.q)).slice(0,5);
+    $("#cmp").innerHTML=`<h3>Par rapport à ${esc(mname(pd))}</h3><div class="cp"><div class="cl"><span>Dépenses</span>${val(a.dep,p.dep,true)}</div><div class="cl"><span>Revenus</span>${val(a.rev,p.rev,false)}</div>`+cats.map(o=>`<div class="cl"><span>${esc(o.k)}</span>${val(o.x,o.q,true)}</div>`).join("")+`</div>`;
+  }
+  const ents=Object.entries(by).filter(([,v])=>v>0).sort((u,v)=>v[1]-u[1]),tot=ents.reduce((s,[,v])=>s+v,0);
+  if(!tot)$("#donut").innerHTML="";
+  else{
+    const top=ents.slice(0,6),rest=ents.slice(6).reduce((s,[,v])=>s+v,0);if(rest>0)top.push(["Autres",rest]);
+    const R=48,C=2*Math.PI*R;let off=0;
+    const segs=top.map(([k,v],i)=>{const len=v/tot*C,s=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${PAL[i]}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s}).join("");
+    $("#donut").innerHTML=`<h3>Répartition des dépenses</h3><div class="dw"><svg viewBox="0 0 120 120" role="img" aria-label="Répartition des dépenses par catégorie">${segs}</svg><div class="dl">`+top.map(([k,v],i)=>`<div><i style="background:${PAL[i]}"></i><span class="n">${esc(k)}</span><span class="v">${Math.round(v/tot*100)} %${hideAmt?"":" · "+fmt(v)}</span></div>`).join("")+`</div></div>`;
+  }
+  const ms=[];for(let i=5;i>=0;i--)ms.push(new Date(+y,+mo-1-i,1));
+  const data=ms.map(d=>{const k=ym(d),s=sums(k);return{d,k,r:s.rev,p:s.dep}});
+  const mx=Math.max(...data.flatMap(o=>[o.r,o.p]));
+  if(!mx)$("#trend").innerHTML="";
+  else{
+    const hh=v=>v>0?Math.max(3,v/mx*100):0;
+    $("#trend").innerHTML=`<h3>Les 6 derniers mois</h3><svg viewBox="0 0 300 132" role="img" aria-label="Revenus et dépenses des 6 derniers mois">`+data.map((o,i)=>{
+      const x=i*50+8,rh=hh(o.r),dh=hh(o.p);
+      return `<g class="tm${o.k===m?" cur":""}" data-m="${o.k}"><rect x="${x-4}" y="0" width="40" height="132" fill="transparent"/><rect x="${x}" y="${108-rh}" width="15" height="${rh}" rx="3" fill="#8fd3ff"/><rect x="${x+17}" y="${108-dh}" width="15" height="${dh}" rx="3" fill="#ff5c8a"/><text x="${x+16}" y="124">${esc(o.d.toLocaleDateString("fr-FR",{month:"short"}))}</text></g>`}).join("")
+      +`</svg><div class="lg"><span><span class="dot" style="background:var(--sky)"></span>Revenus</span><span><span class="dot" style="background:var(--pink)"></span>Dépenses</span></div>`;
+  }
+}
 function pendingDays(){
   const hb=settings.habits||[];if(!hb.length)return[];
   const done=settings.habDone||[],from=settings.habFrom||today(),now=new Date(),out=[];
@@ -439,6 +517,12 @@ $("#hab").addEventListener("click",async e=>{
 });
 setInterval(()=>{if(store)renderHab()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store)renderHab()});
+{const all=[...new Set([...DEP,...REV])];$("#fc").insertAdjacentHTML("beforeend",all.map(k=>`<option>${esc(k)}</option>`).join(""))}
+$("#q").oninput=e=>{fq=e.target.value;render()};
+$("#fc").onchange=e=>{fcat=e.target.value;render()};
+$("#ft").onchange=e=>{ftype=e.target.value;render()};
+$("#fa").onchange=e=>{fall=e.target.checked;render()};
+$("#trend").addEventListener("click",e=>{const g=e.target.closest("[data-m]");if(!g)return;const[y,m]=g.dataset.m.split("-");month.setFullYear(+y,+m-1,1);render()});
 $("#hist").addEventListener("click",e=>{
   const h=e.target.closest("[data-m]");if(!h)return;
   const[y,m]=h.dataset.m.split("-");month.setFullYear(+y,+m-1,1);render();scrollTo({top:0,behavior:"smooth"});
