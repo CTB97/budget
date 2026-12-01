@@ -235,6 +235,7 @@ body[data-tab=debts] .tp[data-p=debts],body[data-tab=goals] .tp[data-p=goals]{di
 .fq[open] summary::after{content:"−"}
 .fq p{margin:0 0 14px;color:var(--mute);font-size:14.5px;line-height:1.6}
 .hh{margin:0 0 4px!important}
+label[hidden]{display:none}
 .sup{padding:20px;border-radius:var(--r);margin-bottom:14px;border:1px solid rgba(92,235,151,.25);background:radial-gradient(90% 120% at 0% 0%,rgba(92,235,151,.18) 0%,rgba(92,235,151,0) 60%),linear-gradient(165deg,var(--card),var(--s1))}
 .sup-h{display:flex;align-items:center;gap:14px}
 .sup-h b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}
@@ -576,6 +577,7 @@ html.locked body>*:not(#lock){visibility:hidden}
     <label>Catégorie<select id="fCat"></select></label>
     <label>Date<input id="fDate" type="date"></label>
   </div>
+  <label id="fGoalL" hidden>Objectif d’épargne (facultatif)<select id="fGoal"></select></label>
   <label>Note (facultatif)<input id="fNote" maxlength="80" placeholder="ex. marché, taxi, loyer"></label>
   <div class="err" id="fErr"></div>
   <button class="ok" type="submit">Enregistrer</button>
@@ -671,7 +673,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v34";
+const APP_V="v35";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -701,7 +703,7 @@ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1
 plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'};
 const CI={"Logement":["home","#7aa7ff"],"Alimentation":["cart","#5fe3bd"],"Transport":["bus","#ffd166"],"Factures":["bolt","#ffa94d"],"Santé":["heart","#ff7aa2"],"Famille":["users","#b794f6"],"Éducation":["cap","#5fb4f5"],"Loisirs":["game","#f783ac"],"Habillement":["shirt","#9ad0ff"],"Épargne":["coins","#8be28b"],"Autre":["tag","#94a3b8"],"Salaire":["case","#7cc8ff"],"Activité":["laptop","#5fe3bd"],"Cadeau":["gift","#f783ac"],"Autre revenu":["plus","#ffd166"]};
 const ico=k=>{const [n,c]=CI[k]||["tag","#94a3b8"];return `<span class="ci" style="--c:${c};background:${c}26"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg></span>`};
-const txRow=(t,del)=>{const rv=t.type==="rev";return `<div class="tx${del?" sw":""}"><div class="fg"><button class="m" data-e="${esc(t.id)}">${ico(t.cat)}<span class="t">${esc(t.cat)}${(t.note||(window.__b&&window.__b.shared&&t.by))?`<small>${esc(t.note||"")}${t.note&&window.__b&&window.__b.shared&&t.by?" · ":""}${window.__b&&window.__b.shared&&t.by?"par "+esc(t.by):""}</small>`:""}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button>${del?`<button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button>`:""}</div>${del?`<button class="del" data-d="${esc(t.id)}" aria-label="Supprimer">Supprimer</button>`:""}</div>`};
+const txRow=(t,del)=>{const rv=t.type==="rev";return `<div class="tx${del?" sw":""}"><div class="fg"><button class="m" data-e="${esc(t.id)}">${ico(t.cat)}<span class="t">${esc(t.cat)}${(()=>{const sh=window.__b&&window.__b.shared&&t.by,gn=t.goal&&((goals().find(g=>g.id===t.goal))||{}).name,parts=[t.note?esc(t.note):"",gn?"→ "+esc(gn):"",sh?"par "+esc(t.by):""].filter(Boolean);return parts.length?`<small>${parts.join(" · ")}</small>`:""})()}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button>${del?`<button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button>`:""}</div>${del?`<button class="del" data-d="${esc(t.id)}" aria-label="Supprimer">Supprimer</button>`:""}</div>`};
 const status=t=>{$("#status").textContent=t};
 const num=v=>{const n=parseFloat(String(v).replace(/[\s  ]/g,"").replace(",","."));return isFinite(n)?n:0};
 
@@ -918,6 +920,7 @@ function openDebt(d){
   document.querySelectorAll("#dtSeg button").forEach(b=>b.classList.toggle("on",b.dataset.dt===dType));
   $("#ovDebt").classList.add("on");setTimeout(()=>{if(!d)$("#dWho").focus()},50);
 }
+function adjGoal(id,delta){saveSet({goals:goals().map(g=>g.id===id?{...g,saved:Math.max(0,num(g.saved)+delta)}:g)})}
 function renderGoals(){
   const cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
   const gl=goals();
@@ -997,7 +1000,7 @@ $("#fDep").addEventListener("submit",async e=>{
   const saved=Math.max(0,num(g.saved)+(pMode==="add"?amt:-amt)),asTx=pMode==="add"&&$("#pTx").checked;
   close();
   try{
-    if(asTx)await store.put(store.newId(),{type:"dep",amt,cat:"Épargne",date:today(),note:"Objectif : "+g.name,ts:Date.now()});
+    if(asTx)await store.put(store.newId(),{type:"dep",amt,cat:"Épargne",date:today(),note:"",goal:g.id,ts:Date.now()});
     await store.saveSettings({...settings,goals:goals().map(x=>x.id===g.id?{...x,saved}:x)});
     toast(pMode==="add"?"Épargne ajoutée":"Retrait enregistré");
   }catch(er){fail(er)}
@@ -1111,13 +1114,19 @@ function setType(t,cat){
   type=t;document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const o=t==="rev"?REV:DEP;$("#fCat").innerHTML=o.map(k=>`<option>${esc(k)}</option>`).join("");
   if(cat){if(!o.includes(cat))$("#fCat").insertAdjacentHTML("beforeend",`<option>${esc(cat)}</option>`);$("#fCat").value=cat}
+  syncGoalSel();
+}
+function syncGoalSel(v){
+  const gl=goals(),show=type==="dep"&&$("#fCat").value==="Épargne"&&gl.length>0;
+  $("#fGoalL").hidden=!show;
+  if(show){const cur=v!==undefined?v:$("#fGoal").value;$("#fGoal").innerHTML='<option value="">Aucun</option>'+gl.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");$("#fGoal").value=gl.some(g=>g.id===cur)?cur:""}
 }
 function openTx(t){
   editId=t?t.id:null;$("#txTitle").textContent=t?"Modifier l’opération":"Nouvelle opération";
   setType(t?t.type:"dep",t&&t.cat);
   $("#fAmt").value=t?grp(num(t.amt)):"";$("#fNote").value=t?t.note||"":"";
   const cm=ym(month);$("#fDate").value=t?t.date:(today().startsWith(cm)?today():cm+"-01");
-  $("#fErr").textContent="";$("#ovTx").classList.add("on");setTimeout(()=>$("#fAmt").focus(),50);
+  syncGoalSel(t?t.goal||"":"");$("#fErr").textContent="";$("#ovTx").classList.add("on");setTimeout(()=>$("#fAmt").focus(),50);
 }
 function fillBud(){
   $("#bMon").textContent=mname(month);
@@ -1175,6 +1184,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setSet(b.dataset
 $("#sBack").onclick=()=>setSet("");
 document.querySelectorAll("#thSeg button").forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);setRows()});
 applyTheme(themePref());
+$("#fCat").onchange=()=>syncGoalSel();
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
 $("#next").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
 $("#add").onclick=()=>{close();openTx()};
@@ -1310,7 +1320,7 @@ $("#hist").addEventListener("click",e=>{
 $("#list").addEventListener("click",e=>{
   const ed=e.target.closest("[data-e]"),dl=e.target.closest("[data-d]");
   if(dl&&store){const t=txs.find(x=>x.id===dl.dataset.d);if(!t)return;const{id,...body}=t;
-    store.del(id).then(()=>toast("Opération supprimée",()=>store.put(id,body).catch(fail))).catch(fail)}
+    store.del(id).then(()=>{if(body.goal)adjGoal(body.goal,-num(body.amt));toast("Opération supprimée",()=>{store.put(id,body).catch(fail);if(body.goal)adjGoal(body.goal,num(body.amt))})}).catch(fail)}
   else if(ed){const r=ed.closest(".tx");if(r&&r.classList.contains("open")){r.classList.remove("open");return}const t=txs.find(x=>x.id===ed.dataset.e);if(t)openTx(t)}
 });
 
@@ -1320,12 +1330,23 @@ $("#fTx").addEventListener("submit",async e=>{
   if(!(amt>0)){$("#fErr").textContent="Indique un montant supérieur à 0.";return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$("#fErr").textContent="Choisis une date.";return}
   const old=editId&&txs.find(x=>x.id===editId);
-  const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{})};
+  const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{}),...((type==="dep"&&$("#fCat").value==="Épargne"&&$("#fGoal").value)?{goal:$("#fGoal").value}:{})};
   let warn="";
   if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat])>0?effLim(mk,t.cat):0;if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
   const id=editId||store.newId();close();
   if(date.slice(0,7)!==ym(month)){const[y,m]=date.split("-");month.setFullYear(+y,+m-1,1)}
-  try{await store.put(id,t);toast((editId?"Opération modifiée":"Opération ajoutée")+(warn?" · "+warn:""))}catch(er){fail(er)}
+  try{
+    await store.put(id,t);
+    const og=old&&old.goal,oa=old?num(old.amt):0;
+    if(og||t.goal){
+      let gl=goals();
+      if(og)gl=gl.map(g=>g.id===og?{...g,saved:Math.max(0,num(g.saved)-oa)}:g);
+      if(t.goal)gl=gl.map(g=>g.id===t.goal?{...g,saved:num(g.saved)+amt}:g);
+      await store.saveSettings({...settings,goals:gl});
+    }
+    const gname=t.goal&&(goals().find(g=>g.id===t.goal)||{}).name;
+    toast((editId?"Opération modifiée":"Opération ajoutée")+(gname?" · "+gname:"")+(warn?" · "+warn:""));
+  }catch(er){fail(er)}
 });
 
 $("#fSet").addEventListener("submit",async e=>{
@@ -1378,7 +1399,7 @@ $("#exp").onclick=()=>{
 $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
-    for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now()})}
+    for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now(),...(b.goal?{goal:String(b.goal)}:{})})}
     if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],envRoll:d.settings.envRoll||settings.envRoll||{},envAuto:d.settings.envAuto!==undefined?d.settings.envAuto:settings.envAuto,debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
