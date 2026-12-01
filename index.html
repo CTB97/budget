@@ -219,6 +219,9 @@ label.ck small{display:block;color:var(--mute);font-size:13px}
 #dSeg{margin-bottom:0}
 body[data-tab=debts] .top,body[data-tab=debts] .status,body[data-tab=goals] .top,body[data-tab=goals] .status{display:none}
 body[data-tab=debts] .tp[data-p=debts],body[data-tab=goals] .tp[data-p=goals]{display:block}
+.shm{display:flex;flex-wrap:wrap;gap:8px}
+.shc{padding:7px 14px;border-radius:999px;background:var(--on);color:var(--sky);font-weight:600;font-size:14px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.04em;padding:14px;border-radius:14px;background:var(--deep);border:1px dashed var(--line2);word-break:break-all;margin-bottom:12px;user-select:all}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -372,7 +375,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <form class="tp" data-p="set" id="fSet" novalidate><div class="wrap">
   <div class="pg-h"><button type="button" class="ib" id="sBack" hidden aria-label="Retour">‹</button><h1 id="sTitle">Réglages</h1></div>
   <div id="sbody">
-    <div class="sp" data-s=""><button type="button" class="pf" data-go="acc"><span class="av" id="pfAv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b id="pfN">Non connecté</b><small id="pfS">Touche pour synchroniser tes données</small></span><span class="mc" aria-hidden="true">›</span></button><div class="gt">Mon budget</div><div class="ml"><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="rec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mt"><b>Opérations récurrentes</b><small id="rRecS"></small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="gt">Application</div><div class="ml"><button type="button" class="mr" data-go="look"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt"><b>Apparence</b><small id="rLookS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="ft">Tes données restent sur ton appareil,<br>ou dans ton compte si tu es connecté.</div></div>
+    <div class="sp" data-s=""><button type="button" class="pf" data-go="acc"><span class="av" id="pfAv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b id="pfN">Non connecté</b><small id="pfS">Touche pour synchroniser tes données</small></span><span class="mc" aria-hidden="true">›</span></button><div class="gt">Mon budget</div><div class="ml"><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="rec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mt"><b>Opérations récurrentes</b><small id="rRecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="shr"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 5.8"/></svg></span><span class="mt"><b>Budget partagé</b><small id="rShrS">Connexion requise</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="gt">Application</div><div class="ml"><button type="button" class="mr" data-go="look"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt"><b>Apparence</b><small id="rLookS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="ft">Tes données restent sur ton appareil,<br>ou dans ton compte si tu es connecté.</div></div>
     <div class="sp" data-s="acc" hidden><section class="cd">
       <div class="lbl" id="accT">Compte : connexion indisponible pour le moment.</div>
       <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
@@ -400,6 +403,7 @@ html.locked body>*:not(#lock){visibility:hidden}
       <div class="sg" id="thSeg"><button type="button" data-th="dark">Sombre</button><button type="button" data-th="light">Clair</button><button type="button" data-th="auto">Auto</button></div>
       <div class="lbl" style="margin-top:12px">Auto suit le réglage de ton téléphone.</div>
     </section></div>
+    <div class="sp" data-s="shr" hidden><section class="cd" id="shrBody"><div class="lbl">Connecte-toi avec Google pour partager ton budget avec un proche.</div></section></div>
     <div class="sp" data-s="sec" hidden><section class="cd">
       <div class="lbl" id="lkT"></div>
       <button class="sec" type="button" id="lkB">Activer le verrouillage</button>
@@ -550,7 +554,7 @@ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1
 plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'};
 const CI={"Logement":["home","#7aa7ff"],"Alimentation":["cart","#5fe3bd"],"Transport":["bus","#ffd166"],"Factures":["bolt","#ffa94d"],"Santé":["heart","#ff7aa2"],"Famille":["users","#b794f6"],"Éducation":["cap","#5fb4f5"],"Loisirs":["game","#f783ac"],"Habillement":["shirt","#9ad0ff"],"Épargne":["coins","#8be28b"],"Autre":["tag","#94a3b8"],"Salaire":["case","#7cc8ff"],"Activité":["laptop","#5fe3bd"],"Cadeau":["gift","#f783ac"],"Autre revenu":["plus","#ffd166"]};
 const ico=k=>{const [n,c]=CI[k]||["tag","#94a3b8"];return `<span class="ci" style="--c:${c};background:${c}26"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg></span>`};
-const txRow=(t,del)=>{const rv=t.type==="rev";return `<div class="tx${del?" sw":""}"><div class="fg"><button class="m" data-e="${esc(t.id)}">${ico(t.cat)}<span class="t">${esc(t.cat)}${t.note?`<small>${esc(t.note)}</small>`:""}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button>${del?`<button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button>`:""}</div>${del?`<button class="del" data-d="${esc(t.id)}" aria-label="Supprimer">Supprimer</button>`:""}</div>`};
+const txRow=(t,del)=>{const rv=t.type==="rev";return `<div class="tx${del?" sw":""}"><div class="fg"><button class="m" data-e="${esc(t.id)}">${ico(t.cat)}<span class="t">${esc(t.cat)}${(t.note||(window.__b&&window.__b.shared&&t.by))?`<small>${esc(t.note||"")}${t.note&&window.__b&&window.__b.shared&&t.by?" · ":""}${window.__b&&window.__b.shared&&t.by?"par "+esc(t.by):""}</small>`:""}</span><span class="a${rv?" r":""}">${rv?"+":"−"}${fmt(num(t.amt))}</span></button>${del?`<button class="x" data-d="${esc(t.id)}" aria-label="Supprimer">×</button>`:""}</div>${del?`<button class="del" data-d="${esc(t.id)}" aria-label="Supprimer">Supprimer</button>`:""}</div>`};
 const status=t=>{$("#status").textContent=t};
 const num=v=>{const n=parseFloat(String(v).replace(/[\s  ]/g,"").replace(",","."));return isFinite(n)?n:0};
 
@@ -865,7 +869,7 @@ function fillSet(){
 function openSet(s){setTab("set");if(s)setSet(s)}
 const recRow=x=>{const t=x&&x.type==="rev"?"rev":"dep",cs=t==="rev"?REV:DEP;return `<div class="rs" data-rid="${esc(x&&x.id||"")}" data-from="${esc(x&&x.from||"")}"><select data-rt aria-label="Type"><option value="dep"${t==="dep"?" selected":""}>Dépense</option><option value="rev"${t==="rev"?" selected":""}>Revenu</option></select><input data-rd inputmode="numeric" maxlength="2" placeholder="Jour" value="${x&&x.day||""}" aria-label="Jour du mois"><button type="button" class="xx" data-rx aria-label="Retirer">×</button><select data-rc aria-label="Catégorie">${cs.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ra inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant"><input class="hn" data-rn maxlength="40" placeholder="Note (ex. loyer, abonnement)" value="${esc(x&&x.note||"")}"></div>`};
 const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
-const STITLE={"":"Réglages",look:"Apparence",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",rec:"Opérations récurrentes",sec:"Sécurité",data:"Sauvegarde et export"};
+const STITLE={"":"Réglages",look:"Apparence",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",shr:"Budget partagé",rec:"Opérations récurrentes",sec:"Sécurité",data:"Sauvegarde et export"};
 function setRows(){
   const b=bud(ym(month)),ks=DEP.filter(k=>num(b[k])>0),tot=ks.reduce((a,k)=>a+num(b[k]),0),hb=(settings.habits||[]).length;
   $("#rCurS").textContent=settings.cur||"FCFA";
@@ -1051,7 +1055,7 @@ $("#fTx").addEventListener("submit",async e=>{
   if(!(amt>0)){$("#fErr").textContent="Indique un montant supérieur à 0.";return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$("#fErr").textContent="Choisis une date.";return}
   const old=editId&&txs.find(x=>x.id===editId);
-  const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{})};
+  const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{})};
   let warn="";
   if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat]);if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
   const id=editId||store.newId();close();
@@ -1079,7 +1083,7 @@ $("#csv").onclick=async()=>{
 
 render();
 const localS=localStore();store=localS;store.start();
-window.__b={local:localS,status,openSet,fail,
+window.__b={local:localS,status,openSet,fail,shared:false,
   use(s){store=s;txs=[];settings={cur:"FCFA",budgets:{}};s.start()},
   setData(t,s){txs=t;if(s)settings=s;render()}};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -1102,7 +1106,7 @@ $("#imp").onchange=async e=>{
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,getDoc,getDocs,writeBatch,updateDoc,arrayUnion,arrayRemove,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const B=window.__b,$=s=>document.querySelector(s);
 const app=initializeApp({
   apiKey:"AIzaSyBp1UaQmCGdBVZYQrL6S7-FHsl91bLJtzI",
@@ -1114,48 +1118,148 @@ const app=initializeApp({
 });
 const auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-let unsub=[],user=null;
+let unsub=[],user=null,hid=null,active="",profUnsub=null,hhUnsub=null,hhData=null;
+const me=u=>String((u&&(u.displayName||(u.email||"").split("@")[0]))||"Moi").split(" ")[0];
 const sRef=uid=>doc(db,"users",uid,"meta","settings");
-function cloudStore(uid){
-  const col=collection(db,"users",uid,"tx");
+const profRef=uid=>doc(db,"users",uid,"meta","profile");
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+function cloudStore(uid,h,who){
+  const root=h?["households",h]:["users",uid];
+  const col=collection(db,...root,"tx"),sref=doc(db,...root,"meta","settings");
   let t=[],s={cur:"FCFA",budgets:{}};
   const push=()=>B.setData(t,s);
   return{
     start(){
       unsub.push(onSnapshot(col,snap=>{t=snap.docs.map(d=>({...d.data(),id:d.id}));push()},e=>B.status("Synchronisation impossible ("+e.code+")")));
-      unsub.push(onSnapshot(sRef(uid),snap=>{const v=snap.exists()?snap.data():{};s={cur:v.cur||"FCFA",budgets:v.budgets||{},budgetsByMonth:v.budgetsByMonth||{},recurring:v.recurring||[],debts:v.debts||[],goals:v.goals||[],recDone:v.recDone||[],habits:v.habits||[],habDone:v.habDone||[],habFrom:v.habFrom||""};push()}));
+      unsub.push(onSnapshot(sref,snap=>{const v=snap.exists()?snap.data():{};s={...v,cur:v.cur||"FCFA",budgets:v.budgets||{}};push()}));
     },
-    put:async(id,x)=>{setDoc(doc(col,id),x).catch(B.fail)},
+    put:async(id,x)=>{setDoc(doc(col,id),h&&!x.by?{...x,by:who}:x).catch(B.fail)},
     del:async id=>{deleteDoc(doc(col,id)).catch(B.fail)},
-    saveSettings:async v=>{setDoc(sRef(uid),v).catch(B.fail)},
+    saveSettings:async v=>{setDoc(sref,v).catch(B.fail)},
     newId:()=>doc(col).id
   };
 }
 async function migrate(uid){
   const flag="budget-mig-"+uid;
-  try{if(localStorage.getItem(flag))return}catch(e){}
-  let d=null;try{d=JSON.parse(localStorage.getItem("budget-v1"))}catch(e){}
+  if(ls(flag))return;
+  let d=null;try{d=JSON.parse(ls("budget-v1"))}catch(e){}
   if(d&&d.tx){
     const ids=Object.keys(d.tx);
     for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(id=>b.set(doc(db,"users",uid,"tx",id),d.tx[id]));await b.commit()}
     if(d.settings){const ex=await getDoc(sRef(uid));if(!ex.exists())await setDoc(sRef(uid),d.settings)}
   }
-  try{localStorage.setItem(flag,"1")}catch(e){}
+  ls(flag,"1");
 }
+function activate(u,h){
+  const key=u.uid+"|"+(h||"");
+  if(key===active)return;
+  active=key;unsub.forEach(f=>f());unsub=[];
+  B.shared=!!h;B.use(cloudStore(u.uid,h,me(u)));
+  if(!h)migrate(u.uid).catch(()=>{});
+  B.status(h?"Budget partagé · "+me(u):"Synchronisé · "+(u.email||""));
+}
+function watchHH(){
+  if(hhUnsub)hhUnsub();hhUnsub=null;hhData=null;
+  if(!hid||!user)return;
+  const u=user;
+  hhUnsub=onSnapshot(doc(db,"households",hid),snap=>{hhData=snap.exists()?snap.data():null;renderShare()},e=>{
+    if(e&&e.code==="permission-denied"&&user===u)setDoc(profRef(u.uid),{hid:null}).catch(()=>{});
+  });
+}
+
+/* ---- Budget partagé ---- */
+const ID_RE=/^[A-Za-z0-9]{10,40}$/;
+async function createHH(copy){
+  const ref=doc(collection(db,"households")),id=ref.id,w=me(user),uid=user.uid;
+  await setDoc(ref,{members:[uid],names:{[uid]:w},created:Date.now()});
+  if(copy){
+    const docs=(await getDocs(collection(db,"users",uid,"tx"))).docs;
+    for(let i=0;i<docs.length;i+=400){const b=writeBatch(db);docs.slice(i,i+400).forEach(d=>{const x=d.data();b.set(doc(db,"households",id,"tx",d.id),{...x,by:x.by||w})});await b.commit()}
+    const ss=await getDoc(sRef(uid));if(ss.exists())await setDoc(doc(db,"households",id,"meta","settings"),ss.data());
+  }
+  await setDoc(profRef(uid),{hid:id});
+}
+async function joinHH(code){
+  const id=String(code||"").trim();
+  if(!ID_RE.test(id))throw{code:"code-invalide"};
+  const ref=doc(db,"households",id);
+  await updateDoc(ref,{members:arrayUnion(user.uid)});
+  try{await updateDoc(ref,{["names."+user.uid]:me(user)})}catch(e){}
+  await setDoc(profRef(user.uid),{hid:id});
+}
+async function leaveHH(){
+  try{await updateDoc(doc(db,"households",hid),{members:arrayRemove(user.uid),["names."+user.uid]:deleteField()})}catch(e){}
+  await setDoc(profRef(user.uid),{hid:null});
+}
+function renderShare(){
+  const box=$("#shrBody"),row=$("#rShrS");
+  if(!box)return;
+  const keepCode=($("#shrCode")||{}).value||"",keepCopy=$("#shrCopy")?$("#shrCopy").checked:true,err=($("#shrErr")||{}).textContent||"";
+  if(!user){row.textContent="Connexion requise";box.innerHTML='<div class="lbl">Connecte-toi avec Google (Compte et synchronisation) pour partager ton budget avec un proche.</div>';return}
+  if(!hid){
+    row.textContent="Non partagé";
+    box.innerHTML=`<div class="lbl" style="margin-bottom:12px">Partage tes budgets, opérations, dettes et objectifs avec un proche. Vous voyez et modifiez les mêmes données, en temps réel.</div>
+      <label class="ck2"><input type="checkbox" id="shrCopy"${keepCopy?" checked":""}> Reprendre mes données actuelles</label>
+      <button class="ok" type="button" id="shrCreate">Créer un budget partagé</button>
+      <div class="lbl" style="margin:20px 0 6px">Tu as reçu un code d’invitation ?</div>
+      <label>Code d’invitation<input id="shrCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle le code ici" value="${keepCode.replace(/[^A-Za-z0-9]/g,"")}"></label>
+      <button class="sec" type="button" id="shrJoin">Rejoindre</button>
+      <div class="err" id="shrErr">${err}</div>`;
+    return;
+  }
+  const names=hhData&&hhData.names?Object.values(hhData.names):[],n=hhData&&hhData.members?hhData.members.length:0;
+  row.textContent=n>1?"Partagé avec "+(n-1)+" personne"+(n>2?"s":""):"Actif · en attente d’un proche";
+  box.innerHTML=`<div class="lbl" style="margin-bottom:12px">Tu utilises un budget partagé. Tout ce que tu ajoutes est visible par les autres membres.</div>
+    <div class="shm">${names.map(x=>`<span class="shc">${String(x).replace(/[&<>"']/g,"")}</span>`).join("")||'<span class="shc">Toi</span>'}</div>
+    <div class="lbl" style="margin:16px 0 6px">Code d’invitation</div>
+    <div class="code" id="shrCodeV">${hid}</div>
+    <button class="ok" type="button" id="shrShare">Partager le code</button>
+    <button class="sec" type="button" id="shrCopyC">Copier le code</button>
+    <button class="sec danger" type="button" id="shrLeave">Quitter le budget partagé</button>
+    <div class="err" id="shrErr">${err}</div>`;
+}
+const shrErr=m=>{const e=$("#shrErr");if(e)e.textContent=m};
+const errTxt=e=>e&&e.code==="code-invalide"?"Code invalide.":e&&(e.code==="permission-denied"||e.code==="not-found")?"Code introuvable ou accès refusé.":"Impossible pour le moment ("+((e&&e.code)||"erreur")+"). Vérifie ta connexion.";
+$("#shrBody").addEventListener("click",async e=>{
+  const id=e.target.id;if(!user||!id||!id.startsWith("shr"))return;
+  const btn=e.target;
+  try{
+    if(id==="shrCreate"){btn.disabled=true;btn.textContent="Création…";await createHH($("#shrCopy").checked)}
+    else if(id==="shrJoin"){shrErr("");btn.disabled=true;await joinHH($("#shrCode").value)}
+    else if(id==="shrCopyC"){await navigator.clipboard.writeText(hid);btn.textContent="Code copié"}
+    else if(id==="shrShare"){
+      const txt="Rejoins mon budget partagé avec ce code : "+hid+"\nhttps://ctb97.github.io/budget/";
+      if(navigator.share)await navigator.share({title:"Mon budget",text:txt});else{await navigator.clipboard.writeText(txt);btn.textContent="Invitation copiée"}
+    }
+    else if(id==="shrLeave"){if(confirm("Quitter le budget partagé ? Tu retrouveras ton budget personnel."))await leaveHH()}
+  }catch(er){if(!(er&&er.name==="AbortError")){renderShare();shrErr(errTxt(er))}}
+});
+
 onAuthStateChanged(auth,u=>{
-  unsub.forEach(f=>f());unsub=[];user=u;
+  unsub.forEach(f=>f());unsub=[];
+  if(profUnsub)profUnsub();profUnsub=null;if(hhUnsub)hhUnsub();hhUnsub=null;
+  user=u;hhData=null;hid=null;active="";
   $("#acc").disabled=false;
   if(u){
-    B.use(cloudStore(u.uid));migrate(u.uid).catch(()=>{});
+    hid=ls("budget-hid-"+u.uid)||null;
+    activate(u,hid);watchHH();
+    profUnsub=onSnapshot(profRef(u.uid),snap=>{
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.exists())return;
+      const nh=snap.exists()?(snap.data().hid||null):null;
+      ls("budget-hid-"+u.uid,nh||"");
+      if(nh!==hid){hid=nh;watchHH()}
+      activate(u,hid);renderShare();
+    },()=>{});
     $("#accT").textContent="Connecté : "+(u.email||"compte Google")+". Tes données sont synchronisées.";
     $("#acc").textContent="Se déconnecter";$("#pfN").textContent=u.email||"Compte Google";$("#pfS").textContent="Connecté · données synchronisées";$("#pfAv").textContent=(u.email||"G").charAt(0);
-    B.status("☁️ Synchronisé · "+(u.email||""));
   }else{
-    B.use(B.local);
+    B.shared=false;B.use(B.local);
     $("#accT").textContent="Non connecté : les données restent sur ce téléphone. Connecte-toi pour les synchroniser entre tes appareils.";
     $("#acc").textContent="Se connecter avec Google";$("#pfN").textContent="Non connecté";$("#pfS").textContent="Touche pour synchroniser tes données";$("#pfAv").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>';
-    B.status("Données sur ce téléphone seulement · Régler → se connecter");
+    B.status("Données sur ce téléphone seulement · Réglages → se connecter");
   }
+  renderShare();
 });
 $("#acc").onclick=async()=>{
   try{user?await signOut(auth):await signInWithPopup(auth,new GoogleAuthProvider())}
