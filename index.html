@@ -196,6 +196,7 @@ const fmt=n=>nf.format(Math.round(n));
 const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 const today=()=>{const d=new Date();return ym(d)+"-"+String(d.getDate()).padStart(2,"0")};
 const ds=d=>ym(d)+"-"+String(d.getDate()).padStart(2,"0");
+const grp=s=>{s=String(s).replace(/[^\d.,]/g,"");const i=s.search(/[.,]/);const a=(i<0?s:s.slice(0,i)).replace(/\D/g,"").replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");return i<0?a:a+","+s.slice(i+1).replace(/[.,]/g,"")};
 const status=t=>{$("#status").textContent=t};
 const num=v=>{const n=parseFloat(String(v).replace(/[\s  ]/g,"").replace(",","."));return isFinite(n)?n:0};
 
@@ -265,7 +266,7 @@ function renderHab(){
   if(!p.length){box.innerHTML="";return}
   const k=p[0],lab=new Date(k+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   box.innerHTML=`<div class="hab" data-day="${k}"><h2>Confirmer : ${esc(lab)}</h2><div class="lbl">Coche ce que tu as dépensé et corrige le montant si besoin.</div>`
-    +hb.map((x,i)=>`<div class="hr"><label class="ck"><input type="checkbox" checked data-i="${i}"><span>${esc(x.cat)}${x.note?`<small>${esc(x.note)}</small>`:""}</span></label><input class="hamt" inputmode="decimal" data-a="${i}" value="${num(x.amt)||""}" aria-label="Montant ${esc(x.cat)}"></div>`).join("")
+    +hb.map((x,i)=>`<div class="hr"><label class="ck"><input type="checkbox" checked data-i="${i}"><span>${esc(x.cat)}${x.note?`<small>${esc(x.note)}</small>`:""}</span></label><input class="hamt" inputmode="decimal" data-a="${i}" value="${grp(num(x.amt)||"")}" aria-label="Montant ${esc(x.cat)}"></div>`).join("")
     +`<div class="ha"><button class="ok" type="button" id="habOk">Valider</button><button class="sec" type="button" id="habSkip">Rien à ajouter ce jour-là</button></div>`
     +(p.length>1?`<div class="note">${p.length-1} autre(s) jour(s) à confirmer ensuite.</div>`:"")+`</div>`;
 }
@@ -289,17 +290,17 @@ function setType(t,cat){
 function openTx(t){
   editId=t?t.id:null;$("#txTitle").textContent=t?"Modifier l’opération":"Nouvelle opération";
   setType(t?t.type:"dep",t&&t.cat);
-  $("#fAmt").value=t?num(t.amt):"";$("#fNote").value=t?t.note||"":"";
+  $("#fAmt").value=t?grp(num(t.amt)):"";$("#fNote").value=t?t.note||"":"";
   const cm=ym(month);$("#fDate").value=t?t.date:(today().startsWith(cm)?today():cm+"-01");
   $("#fErr").textContent="";$("#ovTx").classList.add("on");setTimeout(()=>$("#fAmt").focus(),50);
 }
 function openSet(){
   $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";
-  $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${num(settings.budgets[k])||""}" aria-label="Budget ${esc(k)}"></div>`).join("");
+  $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(settings.budgets[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
   $("#sHab").innerHTML=(settings.habits||[]).map(habRow).join("");
   $("#ovSet").classList.add("on");
 }
-const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${x&&num(x.amt)||""}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
+const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"></div>`;
 const close=()=>document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));
 
 $("#prev").onclick=()=>{month.setMonth(month.getMonth()-1);render()};
@@ -312,6 +313,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,.hamt,[data-ha]")){const v=grp(t.value);if(v!==t.value)t.value=v}});
 $("#habAdd").onclick=()=>$("#sHab").insertAdjacentHTML("beforeend",habRow());
 $("#sHab").addEventListener("click",e=>{const x=e.target.closest("[data-hx]");if(x)x.closest(".hs").remove()});
 $("#hab").addEventListener("click",async e=>{
