@@ -234,7 +234,7 @@ label.ck small{display:block;color:var(--mute);font-size:13px}
 .gd{margin-top:14px}
 .pgadd{margin-top:18px}
 .sec.danger{color:var(--pink);border-color:rgba(255,92,138,.35)}
-#thSeg{grid-template-columns:repeat(3,1fr)}
+#thSeg,#altSeg{grid-template-columns:repeat(3,1fr)}
 #dSeg{margin-bottom:0}
 body[data-tab=debts] .top,body[data-tab=debts] .status,body[data-tab=goals] .top,body[data-tab=goals] .status{display:none}
 body[data-tab=debts] .tp[data-p=debts],body[data-tab=goals] .tp[data-p=goals]{display:block}
@@ -374,6 +374,27 @@ body[data-tab=env] .tp[data-p=env]{display:block}
 .cg{display:grid;grid-template-columns:repeat(4,auto);gap:4px;background:var(--deep);padding:3px;border-radius:12px}
 .cg button{border:0;background:none;height:34px;padding:0 9px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--mute)}
 .cg button.on{background:var(--s3);color:var(--ink)}
+/* Taux d'épargne, simulateur */
+.sv{padding:18px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line)}
+.sv .big2{font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sv .sub2{color:var(--mute);font-size:13.5px;margin-top:2px}
+.svc{position:relative;display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:18px}
+.svc::before{content:"";position:absolute;left:0;right:0;bottom:calc(20% * 0.9 + 22px);border-top:1px dashed var(--line2)}
+.svc>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.svc .sb2{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#7cc8ff,#4aa8f0);min-height:3px}
+.svc .g .sb2{background:linear-gradient(180deg,#7bf0b6,#34c77b)}
+.svc .n .sb2{background:linear-gradient(180deg,#ff7aa2,#ff5c8a)}
+.svc em{font-style:normal;font-size:11px;color:var(--mute);margin-bottom:3px;white-space:nowrap}
+.svc span{font-size:12px;color:var(--mute);margin-top:6px;font-weight:600}
+.svc .cu span{color:var(--ink)}
+.svl{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px;color:var(--mute)}
+.simr{margin-top:6px}
+.sim{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.sim:last-child{border:0}
+.sim>span:first-child{color:var(--mute)}
+.sim b{font-variant-numeric:tabular-nums}
+.sim .ar2{color:var(--mute);margin:0 6px}
+.lnk3{display:block;margin:10px 4px 0;background:none;border:0;padding:0;color:var(--sky);font:inherit;font-weight:600;text-align:left}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -509,6 +530,7 @@ html.locked body>*:not(#lock){visibility:hidden}
   <div class="an" id="days"></div>
   <div class="an" id="donut"></div>
   <div class="an" id="rule"></div>
+  <div class="an" id="sav"></div>
   <div class="an tr" id="trend"></div>
 </div></section>
 
@@ -534,7 +556,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <form class="tp" data-p="set" id="fSet" novalidate><div class="wrap">
   <div class="pg-h"><button type="button" class="ib" id="sBack" hidden aria-label="Retour">‹</button><h1 id="sTitle">Réglages</h1></div>
   <div id="sbody">
-    <div class="sp" data-s=""><button type="button" class="pf" data-go="acc"><span class="av" id="pfAv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b id="pfN">Non connecté</b><small id="pfS">Touche pour synchroniser tes données</small></span><span class="mc" aria-hidden="true">›</span></button><div class="gt">Mon budget</div><div class="ml"><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="rec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mt"><b>Opérations récurrentes</b><small id="rRecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="shr"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 5.8"/></svg></span><span class="mt"><b>Budget partagé</b><small id="rShrS">Connexion requise</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="gt">Application</div><div class="ml"><button type="button" class="mr" data-go="look"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt"><b>Apparence</b><small id="rLookS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="help"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17v.01"/></svg></span><span class="mt"><b>Aide et support</b><small id="rHelpS">Questions fréquentes, signaler un problème</small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="legal"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.400 8 8 9 4.600-1 8-4.500 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="mt"><b>Conditions et confidentialité</b><small id="rLegalS">Conditions d’utilisation, données</small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="ft">Tes données restent sur ton appareil,<br>ou dans ton compte si tu es connecté.</div></div>
+    <div class="sp" data-s=""><button type="button" class="pf" data-go="acc"><span class="av" id="pfAv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="mt"><b id="pfN">Non connecté</b><small id="pfS">Touche pour synchroniser tes données</small></span><span class="mc" aria-hidden="true">›</span></button><div class="gt">Mon budget</div><div class="ml"><button type="button" class="mr" data-go="cur"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2 0 3 5 1.5 5 4.500 0 1.200-1.100 2-2.500 2a2.500 2 0 0 1-2.500-1.500M12 5.500V7M12 17v1.500"/></svg></span><span class="mt"><b>Monnaie</b><small id="rCurS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="bud"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mt"><b>Budgets par catégorie</b><small id="rBudS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="hab"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="mt"><b>Dépenses habituelles</b><small id="rHabS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="rec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="mt"><b>Opérations récurrentes</b><small id="rRecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="shr"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 5.8"/></svg></span><span class="mt"><b>Budget partagé</b><small id="rShrS">Connexion requise</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="gt">Application</div><div class="ml"><button type="button" class="mr" data-go="alr"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></span><span class="mt"><b>Alertes</b><small id="rAlrS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="look"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt"><b>Apparence</b><small id="rLookS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="help"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17v.01"/></svg></span><span class="mt"><b>Aide et support</b><small id="rHelpS">Questions fréquentes, signaler un problème</small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="legal"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.400 8 8 9 4.600-1 8-4.500 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="mt"><b>Conditions et confidentialité</b><small id="rLegalS">Conditions d’utilisation, données</small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="sec"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Sécurité</b><small id="rSecS"></small></span><span class="mc" aria-hidden="true">›</span></button><button type="button" class="mr" data-go="data"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span class="mt"><b>Sauvegarde et export</b><small id="rDataS">Sauvegarder, restaurer, exporter</small></span><span class="mc" aria-hidden="true">›</span></button></div><div class="ft">Tes données restent sur ton appareil,<br>ou dans ton compte si tu es connecté.</div></div>
     <div class="sp" data-s="acc" hidden><section class="cd">
       <div class="lbl" id="accT">Compte : connexion indisponible pour le moment.</div>
       <button class="sec" type="button" id="acc" disabled>Se connecter avec Google</button>
@@ -559,6 +581,13 @@ html.locked body>*:not(#lock){visibility:hidden}
       <div class="lbl" style="margin-bottom:10px">Loyer, salaire, abonnements… L’app te les propose à valider le jour prévu.</div>
       <div id="sRec"></div>
       <button class="sec" type="button" id="recAdd" style="margin-top:0">+ Ajouter une opération récurrente</button>
+    </section></div>
+    <div class="sp" data-s="alr" hidden><section class="cd">
+      <label class="ck2" style="margin-bottom:12px"><input type="checkbox" id="bigOn"> Confirmer les grosses dépenses</label>
+      <div class="lbl" style="margin-bottom:10px">Avant d’enregistrer une dépense, l’app te demande de confirmer si elle représente une grande part de ton reste du mois. Les catégories « Fixe » (loyer, factures) et « Épargne » ne sont pas concernées.</div>
+      <div class="lbl" style="margin-bottom:8px">À partir de</div>
+      <div class="sg" id="altSeg"><button type="button" data-bp="20">20 %</button><button type="button" data-bp="30">30 %</button><button type="button" data-bp="50">50 %</button></div>
+      <div class="lbl" style="margin-top:10px">… de ton reste du mois (revenus − dépenses).</div>
     </section></div>
     <div class="sp" data-s="look" hidden><section class="cd">
       <div class="lbl" style="margin-bottom:12px">Choisis l’apparence de l’app sur cet appareil.</div>
@@ -757,6 +786,23 @@ html.locked body>*:not(#lock){visibility:hidden}
   <button class="ok" type="submit" style="margin-top:12px">Enregistrer</button>
 </form></div>
 
+<div class="ov" id="ovBig"><div class="sh" role="dialog" aria-labelledby="bigT">
+  <h3><span id="bigT">Grosse dépense</span></h3>
+  <div class="lbl" id="bigM" style="font-size:15px;color:var(--ink);line-height:1.6;margin-bottom:16px"></div>
+  <button class="ok" type="button" id="bigOk">Je confirme</button>
+  <button class="sec" type="button" id="bigNo">Modifier le montant</button>
+</div></div>
+
+<div class="ov" id="ovSim"><form class="sh" id="fSim" novalidate>
+  <h3><span>Et si je dépensais plus ?</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <label class="amt">Montant (<span id="simCur">FCFA</span>)<input id="simAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <div class="row2">
+    <label>Catégorie<select id="simCat"></select></label>
+    <label>Fréquence<select id="simFreq"><option value="once">Une seule fois</option><option value="week">Chaque semaine</option><option value="day">Chaque jour</option></select></label>
+  </div>
+  <div id="simRes"></div>
+</form></div>
+
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB" type="button">Annuler</button></div>
 
 <script>
@@ -778,7 +824,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v39";
+const APP_V="v40";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -892,6 +938,27 @@ $("#clsReset").onclick=()=>{clsDraft={};DEP.forEach(k=>clsDraft[k]=CT_DEF[k]||"w
 $("#fCls").addEventListener("submit",e=>{e.preventDefault();if(!store)return;close();saveSet({catType:{...clsDraft}});toast("Catégories enregistrées")});
 $("#rav").addEventListener("click",e=>{if(e.target.id==="ravCls")openCls()});
 $("#rule").addEventListener("click",e=>{if(e.target.id==="ruleCls")openCls()});
+function simRender(){
+  const amt=num($("#simAmt").value),k=$("#simCat").value,fr=$("#simFreq").value,m=ym(new Date()),b=bud(m),c=monthCalc(m),cur=esc(settings.cur||"FCFA"),M=v=>fmt(Math.abs(v));
+  if(!(amt>0)){$("#simRes").innerHTML='<div class="lbl" style="margin:6px 0">Saisis un montant pour voir l’effet sur ton mois.</div>';return}
+  const n=fr==="once"?1:fr==="week"?Math.ceil(c.left/7):c.left,extra=amt*n;
+  const nr=c.projRest-extra,nd=(c.rev+c.upRev-c.dep-c.upDep-extra)/c.left,s0=spent(m,k),lim=num(b[k])>0?effLim(m,k):0;
+  const sg=v=>(v<0?"−":"")+M(v);
+  let h2=`<div class="simr"><div class="sim"><span>Dépense totale simulée</span><b>${fmt(extra)} ${cur}${n>1?` <span style="color:var(--mute);font-weight:500">(${n} × ${fmt(amt)})</span>`:""}</b></div>`
+    +`<div class="sim"><span>Reste en fin de mois</span><b>${sg(c.projRest)}<span class="ar2">→</span><span class="${nr<0?"up":"dn"}">${sg(nr)}</span></b></div>`
+    +`<div class="sim"><span>Budget du jour</span><b>${c.dailyStart>0?fmt(c.dailyStart):"0"}<span class="ar2">→</span><span class="${nd<=0?"up":""}">${nd>0?fmt(nd):"0"}</span></b></div>`;
+  if(lim>0){const p0=Math.round(s0/lim*100),p1=Math.round((s0+extra)/lim*100);h2+=`<div class="sim"><span>${esc(k)}</span><b>${p0} %<span class="ar2">→</span><span class="${p1>100?"up":""}">${p1} %</span></b></div>`+((s0+extra)>lim?`<div class="al over" style="margin-top:10px">${esc(k)} : budget dépassé de ${fmt(s0+extra-lim)} ${cur}</div>`:"")}
+  h2+=`</div>`;
+  if(nr<0&&c.projRest>=0)h2+=`<div class="al over" style="margin-top:10px">Cette dépense te ferait finir le mois en déficit de ${fmt(-nr)} ${cur}.</div>`;
+  $("#simRes").innerHTML=h2;
+}
+function openSim(){
+  $("#simCur").textContent=settings.cur||"FCFA";$("#simAmt").value="";$("#simFreq").value="once";
+  $("#simCat").innerHTML=DEP.map(k=>`<option>${esc(k)}</option>`).join("");simRender();$("#ovSim").classList.add("on");setTimeout(()=>$("#simAmt").focus(),50);
+}
+$("#ins").addEventListener("click",e=>{if(e.target.id==="simOpen")openSim()});
+$("#simAmt").addEventListener("input",simRender);$("#simCat").onchange=simRender;$("#simFreq").onchange=simRender;
+$("#fSim").addEventListener("submit",e=>e.preventDefault());
 let daySel="";
 function renderDays(m){
   const box=$("#days"),[y,mo]=m.split("-"),dim=dimOf(m),now=new Date(),cur=m===ym(now),last=m>ym(now)?0:(cur?now.getDate():dim);
@@ -928,6 +995,7 @@ function renderDays(m){
 $("#days").addEventListener("click",e=>{const b=e.target.closest("[data-cd]");if(!b)return;const m=ym(month),k=m+"-"+pad2(+b.dataset.cd);daySel=daySel===k?"":k;renderDays(m)});
 function renderAnalysis(m,by){
   renderDays(m);
+  renderSav(m);
   renderRule(m,txs.filter(t=>t.type==="rev"&&String(t.date||"").startsWith(m)).reduce((a,t)=>a+num(t.amt),0));
   const [y,mo]=m.split("-"),c=esc(settings.cur||"FCFA");
   const sums=k=>{const bc={};let rev=0,dep=0;txs.forEach(t=>{if(!String(t.date||"").startsWith(k))return;if(t.type==="rev")rev+=num(t.amt);else{dep+=num(t.amt);bc[t.cat]=(bc[t.cat]||0)+num(t.amt)}});return{bc,rev,dep}};
@@ -963,7 +1031,8 @@ const CT_DEF={Logement:"fix",Factures:"fix",Alimentation:"need",Transport:"need"
 const CT_LAB={fix:"Fixe",need:"Besoin",want:"Envie",save:"Épargne"};
 const ctype=k=>(settings.catType||{})[k]||CT_DEF[k]||"want";
 let spIdx={};
-function buildSp(){spIdx={};for(const t of txs){if(t.type==="rev")continue;const k=String(t.date||"").slice(0,7);if(k.length!==7)continue;const o=spIdx[k]||(spIdx[k]={});o[t.cat]=(o[t.cat]||0)+num(t.amt)}}
+let rvIdx={};
+function buildSp(){spIdx={};rvIdx={};for(const t of txs){if(t.type==="rev"){const k=String(t.date||"").slice(0,7);if(k.length===7)rvIdx[k]=(rvIdx[k]||0)+num(t.amt);continue}const k=String(t.date||"").slice(0,7);if(k.length!==7)continue;const o=spIdx[k]||(spIdx[k]={});o[t.cat]=(o[t.cat]||0)+num(t.amt)}}
 const spent=(k,c)=>(spIdx[k]&&spIdx[k][c])||0;
 const ENV_AUTO_FROM="2026-12";
 function rollStart(c){const r=(settings.envRoll||{})[c];if(r==="off")return"";if(r)return r;return settings.envAuto===false?"":ENV_AUTO_FROM}
@@ -1015,7 +1084,7 @@ function renderIns(m,list,rev,dep,by,b){
       const f=dom/dim,u=s/lim;
       if(u>f+.15){const proj=s/f;al.push(`<div class="al pace">${esc(k)} : ${Math.round(u*100)} % du budget consommé, le mois est à ${Math.round(f*100)} %${hideAmt?"":" · au rythme actuel : "+fmt(proj)+" (+"+fmt(proj-lim)+")"}</div>`)}
     }});
-  box.innerHTML=`<div class="ins">${t1}${t2}</div>`+(al.length?`<div class="als">${al.join("")}</div>`:"");
+  box.innerHTML=`<div class="ins">${t1}${t2}</div><button type="button" class="lnk3" id="simOpen">Et si je dépensais plus ? Simuler ›</button>`+(al.length?`<div class="als">${al.join("")}</div>`:"");
 }
 function renderRav(m,rev,b){
   const box=$("#rav"),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
@@ -1028,6 +1097,19 @@ function renderRav(m,rev,b){
   box.innerHTML=`<div class="rav"><span class="lbl">Reste à vivre</span><div class="rb2${free<0?" up":""}">${free<0?"−":""}${M(Math.abs(free))} ${cur}</div><div class="rs2">${M(rev)} de revenus − ${M(fixedTot)} de charges fixes</div>`
     +`<div class="bar ${cls}"><i style="width:${pc}%"></i></div><div class="rl"><span>Déjà dépensé (hors charges fixes)</span><b>${M(varSp)}</b></div><div class="rl"><span>${left<0?"Dépassement":"Il te reste"}</span><b class="${left<0?"up":"dn"}">${left<0?"−":""}${M(Math.abs(left))}</b></div>`
     +`<button type="button" class="lnk2" id="ravCls">Charges fixes : ${esc(fix.join(", "))} · modifier</button></div>`;
+}
+function renderSav(m){
+  const box=$("#sav"),[y,mo]=m.split("-");
+  const rate=k=>{const rev=rvIdx[k]||0,sp=spIdx[k]||{};let out=0,sv=0;Object.keys(sp).forEach(c=>{if(ctype(c)==="save")sv+=sp[c];else out+=sp[c]});return{rev,saved:rev-out,vol:sv,pct:rev>0?(rev-out)/rev*100:null}};
+  const months=[];for(let i=5;i>=0;i--)months.push(ym(new Date(+y,+mo-1-i,1)));
+  const data=months.map(k=>({k,...rate(k)})),cur=data[5];
+  if(!data.some(d=>d.pct!==null)){box.innerHTML="";return}
+  const M=v=>hideAmt?MASK:fmt(v),c=esc(settings.cur||"FCFA");
+  const vals=data.filter(d=>d.pct!==null),avg=vals.reduce((a,d)=>a+d.pct,0)/vals.length,best=vals.reduce((a,d)=>d.pct>a.pct?d:a,vals[0]);
+  const top=Math.max(40,...vals.map(d=>d.pct)),mn=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString("fr-FR",{month:"short"});
+  const head=cur.pct===null?`<div class="big2">—</div><div class="sub2">Aucun revenu ce mois : le taux ne peut pas être calculé.</div>`
+    :`<div class="big2 ${cur.pct<0?"up":cur.pct>=20?"dn":""}">${cur.pct<0?"−":""}${Math.abs(Math.round(cur.pct))} %</div><div class="sub2">${cur.pct<0?"Tu as dépensé "+M(-cur.saved)+" "+c+" de plus que tes revenus":M(cur.saved)+" "+c+" mis de côté sur "+M(cur.rev)}${cur.vol>0&&!hideAmt?" · dont "+fmt(cur.vol)+" en épargne":""}</div>`;
+  box.innerHTML=`<h3>Taux d’épargne</h3><div class="sv">${head}<div class="svc">`+data.map(d=>{const p=d.pct,h2=p===null?0:Math.max(3,Math.min(100,Math.max(0,p)/top*88));return `<div class="${d.k===m?"cu ":""}${p!==null&&p>=20?"g":p!==null&&p<0?"n":""}">${p!==null?`<em>${Math.round(p)}%</em>`:""}<div class="sb2" style="height:${h2}%"></div><span>${esc(mn(d.k))}</span></div>`}).join("")+`</div><div class="svl"><span>Moyenne : ${Math.round(avg)} %</span><span>Meilleur mois : ${esc(mn(best.k))} (${Math.round(best.pct)} %)</span></div><div class="svl" style="margin-top:4px"><span>Taux d’épargne = (revenus − dépenses hors épargne) ÷ revenus. Cible : 20 %.</span></div></div>`;
 }
 function renderRule(m,rev){
   const box=$("#rule"),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:fmt(v);
@@ -1331,15 +1413,19 @@ function fillBud(){
   $("#bMon").textContent=mname(month);
   $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(bud(ym(month))[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
 }
+function fillAlr(){$("#bigOn").checked=bigOn();document.querySelectorAll("#altSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.bp===bigPct()))}
 function fillSet(){
+  fillAlr();
   $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";
   fillBud();$("#sHab").innerHTML=(settings.habits||[]).map(habRow).join("");$("#sRec").innerHTML=(settings.recurring||[]).map(recRow).join("");lockUI();
 }
 function openSet(s){setTab("set");if(s)setSet(s)}
 const recRow=x=>{const t=x&&x.type==="rev"?"rev":"dep",cs=t==="rev"?REV:DEP;return `<div class="rs" data-rid="${esc(x&&x.id||"")}" data-from="${esc(x&&x.from||"")}"><select data-rt aria-label="Type"><option value="dep"${t==="dep"?" selected":""}>Dépense</option><option value="rev"${t==="rev"?" selected":""}>Revenu</option></select><input data-rd inputmode="numeric" maxlength="2" placeholder="Jour" value="${x&&x.day||""}" aria-label="Jour du mois"><button type="button" class="xx" data-rx aria-label="Retirer">×</button><select data-rc aria-label="Catégorie">${cs.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ra inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant"><input class="hn" data-rn maxlength="40" placeholder="Note (ex. loyer, abonnement)" value="${esc(x&&x.note||"")}"></div>`};
 const habRow=x=>`<div class="hs"><select data-hc>${DEP.map(k=>`<option${x&&x.cat===k?" selected":""}>${esc(k)}</option>`).join("")}</select><input data-ha inputmode="numeric" placeholder="Montant" value="${grp(x&&num(x.amt)||"")}" aria-label="Montant habituel"><button type="button" class="xx" data-hx aria-label="Retirer">×</button><input class="hn" data-hn maxlength="40" placeholder="Note (ex. taxi, marché)" value="${esc(x&&x.note||"")}"><div class="wd" role="group" aria-label="Jours de la semaine">${WD.map(([d,l,n])=>{const on=!x||!Array.isArray(x.days)||!x.days.length||x.days.includes(d);return `<button type="button" data-d="${d}" class="${on?"on":""}" aria-label="${n}" aria-pressed="${on}">${l}</button>`}).join("")}</div></div>`;
-const STITLE={"":"Réglages",help:"Aide et support",legal:"Conditions",look:"Apparence",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",shr:"Budget partagé",rec:"Opérations récurrentes",sec:"Sécurité",data:"Sauvegarde et export"};
+const STITLE={"":"Réglages",alr:"Alertes",help:"Aide et support",legal:"Conditions",look:"Apparence",acc:"Compte et synchronisation",cur:"Monnaie",bud:"Budgets par catégorie",hab:"Dépenses habituelles",shr:"Budget partagé",rec:"Opérations récurrentes",sec:"Sécurité",data:"Sauvegarde et export"};
+const bigOn=()=>settings.bigOn!==false,bigPct=()=>settings.bigPct||30;
 function setRows(){
+  $("#rAlrS").textContent=bigOn()?"Confirmation dès "+bigPct()+" % du reste":"Confirmation désactivée";
   const b=bud(ym(month)),ks=DEP.filter(k=>num(b[k])>0),tot=ks.reduce((a,k)=>a+num(b[k]),0),hb=(settings.habits||[]).length;
   $("#rCurS").textContent=settings.cur||"FCFA";
   $("#rLookS").textContent={dark:"Sombre",light:"Clair",auto:"Automatique"}[themePref()];
@@ -1381,6 +1467,8 @@ $("#recent").addEventListener("click",e=>{const ed=e.target.closest("[data-e]");
 $("#eye").onclick=()=>{hideAmt=!hideAmt;try{localStorage.setItem("budget-hide",hideAmt?"1":"0")}catch(e){}render()};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setSet(b.dataset.go));
 $("#sBack").onclick=()=>setSet("");
+$("#bigOn").onchange=e=>{saveSet({bigOn:e.target.checked});toast(e.target.checked?"Confirmation activée":"Confirmation désactivée")};
+document.querySelectorAll("#altSeg button").forEach(b=>b.onclick=()=>{saveSet({bigPct:+b.dataset.bp});document.querySelectorAll("#altSeg button").forEach(x=>x.classList.toggle("on",x===b))});
 document.querySelectorAll("#thSeg button").forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);setRows()});
 applyTheme(themePref());
 $("#fCat").onchange=()=>syncGoalSel();
@@ -1399,7 +1487,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
-document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt,#eAmt,#mAmt")){const v=grp(t.value);if(v!==t.value)t.value=v}});
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt,#eAmt,#mAmt,#simAmt")){const v=grp(t.value);if(v!==t.value)t.value=v}});
 const LK="budget-lock";
 const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -1524,6 +1612,9 @@ $("#list").addEventListener("click",e=>{
   else if(ed){const r=ed.closest(".tx");if(r&&r.classList.contains("open")){r.classList.remove("open");return}const t=txs.find(x=>x.id===ed.dataset.e);if(t)openTx(t)}
 });
 
+let bigOK=false;
+$("#bigOk").onclick=()=>{bigOK=true;$("#ovBig").classList.remove("on");$("#fTx").requestSubmit()};
+$("#bigNo").onclick=()=>{$("#ovBig").classList.remove("on");setTimeout(()=>$("#fAmt").focus(),50)};
 $("#fTx").addEventListener("submit",async e=>{
   e.preventDefault();if(!store)return;
   const amt=num($("#fAmt").value),date=$("#fDate").value;
@@ -1533,6 +1624,13 @@ $("#fTx").addEventListener("submit",async e=>{
   const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{}),...((type==="dep"&&$("#fCat").value==="Épargne"&&$("#fGoalSel").value)?{goal:$("#fGoalSel").value}:{})};
   let warn="";
   if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat])>0?effLim(mk,t.cat):0;if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
+  {const ok=bigOK;bigOK=false;
+   if(!ok&&!editId&&type==="dep"&&bigOn()&&date.slice(0,7)===ym(new Date())&&!["fix","save"].includes(ctype(t.cat))){
+     const mk=date.slice(0,7),rev=rvIdx[mk]||0,dep=Object.values(spIdx[mk]||{}).reduce((a,v)=>a+v,0),reste=rev-dep,pc=reste>0?amt/reste*100:Infinity;
+     if(pc>=bigPct()){
+       $("#bigM").innerHTML=reste>0?`Cette dépense de <b>${fmt(amt)} ${esc(settings.cur||"FCFA")}</b> représente <b>${Math.round(pc)} %</b> de ton reste du mois (${fmt(reste)} ${esc(settings.cur||"FCFA")}). Tu confirmes ?`:`Tu n’as plus de marge ce mois (reste : ${reste<0?"−":""}${fmt(Math.abs(reste))} ${esc(settings.cur||"FCFA")}). Cette dépense de <b>${fmt(amt)} ${esc(settings.cur||"FCFA")}</b> aggrave le déficit. Tu confirmes ?`;
+       $("#ovBig").classList.add("on");return}
+   }}
   const id=editId||store.newId();close();
   if(date.slice(0,7)!==ym(month)){const[y,m]=date.split("-");month.setFullYear(+y,+m-1,1)}
   try{
