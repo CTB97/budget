@@ -303,6 +303,43 @@ html[data-theme=light] .av247{color:#1a8f50}
 .rb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--on);color:var(--sky);font-size:11px;font-weight:700;vertical-align:middle}
 body[data-tab=env] .top,body[data-tab=env] .status{display:none}
 body[data-tab=env] .tp[data-p=env]{display:block}
+/* Jours de dépense */
+.dt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dt>div{padding:14px 16px;border-radius:20px;background:var(--s1);border:1px solid var(--line)}
+.dt .lbl{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.dt b{display:block;font-size:20px;font-weight:700;margin:6px 0 2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt small{color:var(--mute);font-size:12.5px}
+.calw{padding:14px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .h{text-align:center;font-size:11px;color:var(--mute);font-weight:700;padding-bottom:2px}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;font-weight:700;font-size:13px;color:var(--ink);background:var(--fill);padding:0}
+.cal button.z{background:rgba(124,200,255,.12);color:var(--sky)}
+.cal button.f{opacity:.3}
+.cal button.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cal .e{visibility:hidden}
+.leg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-3px;margin-right:4px}
+.leg .gr{display:inline-block;vertical-align:middle;width:70px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(255,92,138,.2),rgba(255,92,138,.95));margin:0 2px}
+.dpan{margin-top:12px}
+.dpan .dh{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin:0 4px 8px;font-size:14px}
+.dpan .dh span:first-child{text-transform:capitalize}
+.dls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dls>div{padding:12px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line)}
+.dls h4{margin:0 0 6px;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.dlr{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.dlr:last-child{border:0}
+.dlr button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left}
+.dlr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dls .hi b{color:var(--pink)}.dls .lo b{color:var(--sky)}
+.wkc{margin-top:12px;padding:16px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line)}
+.wkc h4{margin:0 0 12px;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.wk{display:flex;gap:8px;align-items:flex-end;height:110px}
+.wk>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.wk .bb{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#7cc8ff,#4aa8f0);min-height:4px}
+.wk .mx .bb{background:linear-gradient(180deg,#ff7aa2,#ff5c8a)}
+.wk span{font-size:12px;color:var(--mute);margin-top:6px;font-weight:600}
+.wk .mx span{color:var(--pink)}
+.wk em{font-style:normal;font-size:11px;color:var(--mute);margin-bottom:4px;white-space:nowrap}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -434,6 +471,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <section class="band tp" data-p="an"><div class="wrap">
   <h2>Analyse du mois</h2>
   <div class="an" id="cmp"></div>
+  <div class="an" id="days"></div>
   <div class="an" id="donut"></div>
   <div class="an tr" id="trend"></div>
 </div></section>
@@ -696,7 +734,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v37";
+const APP_V="v38";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -798,7 +836,42 @@ function render(){
 }
 
 const PAL=["#8fd3ff","#ff5c8a","#ffd166","#7ae7c7","#b794f6","#ffa94d","#94a3b8"];
+let daySel="";
+function renderDays(m){
+  const box=$("#days"),[y,mo]=m.split("-"),dim=dimOf(m),now=new Date(),cur=m===ym(now),last=m>ym(now)?0:(cur?now.getDate():dim);
+  const tot={},cnt={};
+  txs.forEach(t=>{if(t.type==="rev"||!String(t.date||"").startsWith(m))return;const d=+String(t.date).slice(8,10);tot[d]=(tot[d]||0)+num(t.amt);cnt[d]=(cnt[d]||0)+1});
+  if(!last||!Object.keys(tot).length){box.innerHTML="";return}
+  const M=v=>hideAmt?MASK:fmt(v),cur2=esc(settings.cur||"FCFA");
+  const v=d=>tot[d]||0,days=[];for(let d=1;d<=last;d++)days.push(d);
+  const sum=days.reduce((a,d)=>a+v(d),0),avg=sum/last,zero=days.filter(d=>!v(d)).length,mx=Math.max(...days.map(v));
+  const spend=days.filter(d=>v(d)>0).sort((a,b)=>v(b)-v(a)||b-a);
+  const top=spend.slice(0,3),low=spend.length>=4?[...spend].reverse().slice(0,3):[];
+  const dl=d=>new Date(+y,+mo-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  const off=(new Date(+y,+mo-1,1).getDay()+6)%7;
+  let cal='<div class="cal">'+["L","M","M","J","V","S","D"].map(x=>`<div class="h">${x}</div>`).join("")+'<span class="e"></span>'.repeat(off);
+  for(let d=1;d<=dim;d++){
+    const f=d>last,val=v(d),key=m+"-"+pad2(d),sel=daySel===key;
+    const style=!f&&val>0?` style="background:rgba(255,92,138,${(.2+.75*val/mx).toFixed(2)})"`:"";
+    cal+=`<button type="button" data-cd="${d}" class="${f?"f":val>0?"":"z"}${sel?" sel":""}"${style} aria-label="${esc(dl(d))}">${d}</button>`;
+  }
+  cal+='</div>';
+  let pan="";
+  if(daySel.startsWith(m)){
+    const d=+daySel.slice(8),items=txs.filter(t=>t.date===daySel&&t.type!=="rev").sort((a,b)=>(b.ts||0)-(a.ts||0));
+    pan=`<div class="dpan"><div class="dh"><span>${esc(new Date(+y,+mo-1,d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</span><span>${items.length?M(v(d))+" "+cur2:"Aucune dépense"}</span></div>${items.length?`<div class="grp">${items.map(t=>txRow(t,false)).join("")}</div>`:""}</div>`;
+  }
+  const row=(d,c)=>`<div class="dlr ${c}"><button type="button" data-cd="${d}">${esc(dl(d))}</button><b>${M(v(d))}</b></div>`;
+  const sw=Array(7).fill(0),nw=Array(7).fill(0);days.forEach(d=>{const w=new Date(+y,+mo-1,d).getDay();sw[w]+=v(d);nw[w]++});
+  const order=[1,2,3,4,5,6,0],labs={1:"L",2:"M",3:"M",4:"J",5:"V",6:"S",0:"D"},av=order.map(w=>nw[w]?sw[w]/nw[w]:0),am=Math.max(...av);
+  const wk=am>0?`<div class="wkc"><h4>Dépense moyenne par jour de la semaine</h4><div class="wk">${order.map((w,i)=>`<div${av[i]===am?' class="mx"':""}>${av[i]===am&&!hideAmt?`<em>${fmt(av[i])}</em>`:""}<div class="bb" style="height:${Math.max(4,av[i]/am*80)}%"></div><span>${labs[w]}</span></div>`).join("")}</div></div>`:"";
+  box.innerHTML=`<h3>Jours de dépense</h3><div class="dt"><div><span class="lbl">Moyenne par jour</span><b>${M(avg)} ${cur2}</b><small>sur ${last} jour${last>1?"s":""}</small></div><div><span class="lbl">Jours sans dépense</span><b>${zero}</b><small>${zero?"sur "+last+" jour"+(last>1?"s":""):"aucun, bravo ou presque"}</small></div></div>`
+    +`<div class="calw">${cal}<div class="leg"><span><i style="background:rgba(124,200,255,.25)"></i>Sans dépense</span><span>Peu<span class="gr"></span>Beaucoup</span></div></div>${pan}`
+    +`<div class="dls"><div class="hi"><h4>Les plus chers</h4>${top.map(d=>row(d,"hi")).join("")}</div>${low.length?`<div class="lo"><h4>Les plus légers</h4>${low.map(d=>row(d,"lo")).join("")}</div>`:""}</div>${wk}`;
+}
+$("#days").addEventListener("click",e=>{const b=e.target.closest("[data-cd]");if(!b)return;const m=ym(month),k=m+"-"+pad2(+b.dataset.cd);daySel=daySel===k?"":k;renderDays(m)});
 function renderAnalysis(m,by){
+  renderDays(m);
   const [y,mo]=m.split("-"),c=esc(settings.cur||"FCFA");
   const sums=k=>{const bc={};let rev=0,dep=0;txs.forEach(t=>{if(!String(t.date||"").startsWith(k))return;if(t.type==="rev")rev+=num(t.amt);else{dep+=num(t.amt);bc[t.cat]=(bc[t.cat]||0)+num(t.amt)}});return{bc,rev,dep}};
   const pd=new Date(+y,+mo-2,1),a=sums(m),p=sums(ym(pd));
