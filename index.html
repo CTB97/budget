@@ -821,6 +821,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <div class="ov" id="ovWal"><form class="sh" id="fWal" novalidate>
   <h3><span>Ajuster mes soldes</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
   <div class="lbl" style="margin-bottom:12px">Indique ce que tu as réellement aujourd’hui. L’app recale son point de départ ; ensuite, tes revenus, dépenses, versements et retraits font évoluer ces soldes tout seuls.</div>
+  <div class="lbl" id="wHint" style="margin-bottom:12px"></div>
   <label class="amt">Argent disponible (<span id="wCur">FCFA</span>)<input id="wCash" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   <label>Épargne<input id="wSave" inputmode="decimal" autocomplete="off" placeholder="0"></label>
   <div class="lbl" style="margin:0 0 12px">Disponible = point de départ + tous tes revenus − toutes tes dépenses (épargne versée comprise). Épargne = point de départ + versements − retraits. Seules les opérations jusqu’à aujourd’hui comptent.</div>
@@ -849,7 +850,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v46";
+const APP_V="v47";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -992,7 +993,7 @@ $("#walBody").addEventListener("click",async e=>{
   if(id==="walHide"){walLock();return}
   if(id!=="walAdj")return;
   const w=calcWealth();
-  $("#wCur").textContent=settings.cur||"FCFA";$("#wCash").value=grp(Math.max(0,Math.round(w.cash)));$("#wSave").value=grp(Math.max(0,Math.round(w.save)));$("#wErr").textContent="";
+  $("#wCur").textContent=settings.cur||"FCFA";$("#wHint").innerHTML=hideAmt?"":"Calcul actuel : disponible <b"+(w.cash<0?' class="up"':"")+">"+(w.cash<0?"−":"")+fmt(Math.abs(w.cash))+"</b> · épargne <b>"+fmt(w.save)+"</b> · total <b>"+(w.total<0?"−":"")+fmt(Math.abs(w.total))+"</b>.";$("#wCash").value=grp(Math.max(0,Math.round(w.cash)));$("#wSave").value=grp(Math.max(0,Math.round(w.save)));$("#wErr").textContent="";
   $("#ovWal").classList.add("on");setTimeout(()=>$("#wCash").select(),50);
 });
 $("#fWal").addEventListener("submit",e=>{
@@ -1138,7 +1139,9 @@ function renderWalPane(){
     +`<div class="wg"><div><span class="lbl">Épargne</span><b>${M(w.save)}</b></div><div><span class="lbl">Disponible</span><b class="${w.cash<0?"up":""}">${M(w.cash)}</b></div></div>`
     +(gs>0&&!hideAmt?`<div class="wn">Dont ${fmt(Math.min(gs,Math.max(w.save,0)))} pour tes objectifs${w.save>gs?" · "+fmt(free)+" d’épargne libre":""}.</div>`:"")
     +(empty?`<div class="wn">Indique ce que tu as aujourd’hui pour que ce total soit juste.</div>`:"")
-    +`<button type="button" class="lnk2" id="walAdj">Ajuster mes soldes</button></div><button type="button" class="sec" id="walHide">Masquer mon argent</button>`;
+    +`<button type="button" class="lnk2" id="walAdj">Ajuster mes soldes</button></div>`
+    +(w.cash<0&&!hideAmt?`<div class="al over" style="margin-top:12px">Ton disponible est négatif (${M(w.cash)} ${cur}) : tes dépenses, épargne versée comprise, dépassent tes revenus saisis. Il manque sans doute un revenu ou ton solde de départ. Touche « Ajuster mes soldes » et indique l’argent que tu as vraiment : l’épargne ne peut pas dépasser le total.</div>`:"")
+    +`<button type="button" class="sec" id="walHide">Masquer mon argent</button>`;
 }
 const walLock=()=>{if(walShown){walShown=false;if(!$("[data-s=wal]").hidden)renderWalPane()}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)walLock()});
