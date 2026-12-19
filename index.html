@@ -595,6 +595,8 @@ html.locked body>*:not(#lock){visibility:hidden}
     </section></div>
     <div class="sp" data-s="alr" hidden><section class="cd">
       <label class="ck2" style="margin-bottom:12px"><input type="checkbox" id="bigOn"> Confirmer les grosses dépenses</label>
+      <label class="ck2" style="margin-bottom:6px"><input type="checkbox" id="blockOn"> Bloquer les dépenses supérieures à mon disponible</label>
+      <div class="lbl" style="margin-bottom:18px">Une dépense, un versement en épargne ou une confirmation du soir qui dépasserait l’argent disponible est refusé. Le disponible se règle dans Réglages → Mon argent.</div>
       <div class="lbl" style="margin-bottom:10px">Avant d’enregistrer une dépense, l’app te demande de confirmer si elle représente une grande part de ton reste du mois. Les catégories « Fixe » (loyer, factures) et « Épargne » ne sont pas concernées.</div>
       <div class="lbl" style="margin-bottom:8px">À partir de</div>
       <div class="sg" id="altSeg"><button type="button" data-bp="20">20 %</button><button type="button" data-bp="30">30 %</button><button type="button" data-bp="50">50 %</button></div>
@@ -851,7 +853,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v49";
+const APP_V="v50";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -1127,6 +1129,14 @@ function calcWealth(){
   const start=num(settings.openSave),cash=num(settings.openCash)+R-D,save=start+S-W+gl;
   return{cash,save,total:cash+save,parts:{start,S,W,gl}};
 }
+const blockOn=()=>settings.blockOver!==false;
+const hasMoneyInfo=()=>!!num(settings.openCash)||txs.some(t=>t.type==="rev");
+function cashNow(excl){
+  let c=calcWealth().cash;
+  if(excl&&String(excl.date||"")<=today())c+=excl.type==="rev"?-num(excl.amt):num(excl.amt);
+  return c;
+}
+const fundsMsg=(amt,cash,v)=>(v?"Versement supérieur":"Dépense supérieure")+" à ton disponible ("+(cash<0?"−":"")+fmt(Math.abs(cash))+" "+(settings.cur||"FCFA")+"). Il te manque "+fmt(amt-Math.max(0,cash))+". Ajoute un revenu, retire de l’épargne ou ajuste tes soldes dans Réglages → Mon argent.";
 let walShown=false;
 async function verifyLock(){
   const id=lockOn();if(!id)return true;
@@ -1370,6 +1380,7 @@ $("#fDep").addEventListener("submit",async e=>{
   const g=goals().find(x=>x.id===pGoal);if(!g)return;
   const amt=num($("#pAmt").value);if(!(amt>0)){$("#pErr").textContent="Indique un montant supérieur à 0.";return}
   if(pMode==="sub"&&amt>num(g.saved)){$("#pErr").textContent="Tu ne peux pas retirer plus que le solde de l’objectif ("+fmt(num(g.saved))+").";return}
+  if(pMode==="add"&&$("#pTx").checked&&blockOn()&&hasMoneyInfo()){const cash=cashNow();if(amt>cash){$("#pErr").textContent=fundsMsg(amt,cash,true);return}}
   const saved=Math.max(0,num(g.saved)+(pMode==="add"?amt:-amt)),asTx=pMode==="add"&&$("#pTx").checked,asRev=pMode==="sub"&&$("#pRv").checked;
   close();
   try{
@@ -1512,7 +1523,7 @@ function fillBud(){
   $("#bMon").textContent=mname(month);
   $("#sBud").innerHTML=DEP.map((k,i)=>`<div class="bl"><span>${esc(k)}</span><input inputmode="numeric" data-k="${i}" value="${grp(num(bud(ym(month))[k])||"")}" aria-label="Budget ${esc(k)}"></div>`).join("");
 }
-function fillAlr(){$("#bigOn").checked=bigOn();document.querySelectorAll("#altSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.bp===bigPct()))}
+function fillAlr(){$("#bigOn").checked=bigOn();$("#blockOn").checked=blockOn();document.querySelectorAll("#altSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.bp===bigPct()))}
 function fillSet(){
   fillAlr();
   $("#sCur").value=settings.cur||"FCFA";$("#sErr").textContent="";
@@ -1566,6 +1577,7 @@ $("#recent").addEventListener("click",e=>{const ed=e.target.closest("[data-e]");
 $("#eye").onclick=()=>{hideAmt=!hideAmt;try{localStorage.setItem("budget-hide",hideAmt?"1":"0")}catch(e){}render()};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setSet(b.dataset.go));
 $("#sBack").onclick=()=>setSet("");
+$("#blockOn").onchange=e=>{saveSet({blockOver:e.target.checked});toast(e.target.checked?"Blocage activé":"Blocage désactivé")};
 $("#bigOn").onchange=e=>{saveSet({bigOn:e.target.checked});toast(e.target.checked?"Confirmation activée":"Confirmation désactivée")};
 document.querySelectorAll("#altSeg button").forEach(b=>b.onclick=()=>{saveSet({bigPct:+b.dataset.bp});document.querySelectorAll("#altSeg button").forEach(x=>x.classList.toggle("on",x===b))});
 document.querySelectorAll("#thSeg button").forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);setRows()});
@@ -1662,6 +1674,10 @@ $("#rec").addEventListener("click",async e=>{
   const box=$("#rec"),due=box._due||[];let n=0;
   try{
     if(id==="recOk"){
+      if(blockOn()&&hasMoneyInfo()){
+        let rv=0,dp=0;due.forEach((o,i)=>{const cb=box.querySelector(`input[type=checkbox][data-i="${i}"]`);if(!cb||!cb.checked)return;const a=num(box.querySelector(`[data-i2="${i}"]`).value);if(o.r.type==="rev")rv+=a;else dp+=a});
+        const cash=cashNow();if(dp>cash+rv){toast("Total supérieur à ton disponible ("+(cash<0?"−":"")+fmt(Math.abs(cash))+"). Décoche une opération ou ajuste tes soldes.");return}
+      }
       for(const [i,o] of due.entries()){
         const cb=box.querySelector(`input[type=checkbox][data-i="${i}"]`);if(!cb||!cb.checked)continue;
         const amt=num(box.querySelector(`[data-i2="${i}"]`).value);if(!(amt>0))continue;
@@ -1681,6 +1697,10 @@ $("#hab").addEventListener("click",async e=>{
   try{
     if(id==="habOk"){
       let n=0;
+      if(blockOn()&&hasMoneyInfo()&&k<=today()){
+        let tot=0;box.querySelectorAll("input[type=checkbox]").forEach(cb=>{if(cb.checked)tot+=num(box.querySelector(`[data-a="${cb.dataset.i}"]`).value)});
+        const cash=cashNow();if(tot>cash){toast("Total supérieur à ton disponible ("+(cash<0?"−":"")+fmt(Math.abs(cash))+"). Décoche une dépense ou ajuste tes soldes.");return}
+      }
       for(const cb of box.querySelectorAll("input[type=checkbox]")){
         if(!cb.checked)continue;
         const x=settings.habits[+cb.dataset.i],amt=num(box.querySelector(`[data-a="${cb.dataset.i}"]`).value);
@@ -1721,6 +1741,10 @@ $("#fTx").addEventListener("submit",async e=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$("#fErr").textContent="Choisis une date.";return}
   const old=editId&&txs.find(x=>x.id===editId);
   const t={type,amt,cat:$("#fCat").value,date,note:$("#fNote").value.trim(),ts:old&&old.ts||Date.now(),...(old&&old.rid?{rid:old.rid}:{}),...(old&&old.by?{by:old.by}:{}),...((((type==="dep"&&$("#fCat").value==="Épargne")||(type==="rev"&&$("#fCat").value==="Retrait d’épargne"))&&$("#fGoalSel").value)?{goal:$("#fGoalSel").value}:{}),...((type==="dep"&&$("#fDaily").checked!==defDaily($("#fCat").value,old&&old.rid))?{nd:!$("#fDaily").checked}:{})};
+  if(type==="dep"&&blockOn()&&date<=today()&&hasMoneyInfo()&&!(old&&old.type==="dep"&&amt<=num(old.amt))){
+    const cash=cashNow(old);
+    if(amt>cash){$("#fErr").textContent=fundsMsg(amt,cash);return}
+  }
   let warn="";
   if(type==="dep"){const mk=date.slice(0,7),lim=num(bud(mk)[t.cat])>0?effLim(mk,t.cat):0;if(lim>0){const after=txs.filter(x=>x.id!==editId&&x.type!=="rev"&&x.cat===t.cat&&String(x.date).startsWith(mk)).reduce((a,x)=>a+num(x.amt),0)+amt;if(after>lim)warn=t.cat+" : budget dépassé de "+fmt(after-lim);else if(after>=lim*.8)warn=t.cat+" : "+Math.round(after/lim*100)+" % du budget"}}
   {const ok=bigOK;bigOK=false;
