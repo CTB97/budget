@@ -395,6 +395,16 @@ body[data-tab=env] .tp[data-p=env]{display:block}
 .sim b{font-variant-numeric:tabular-nums}
 .sim .ar2{color:var(--mute);margin:0 6px}
 .lnk3{display:block;margin:10px 4px 0;background:none;border:0;padding:0;color:var(--sky);font:inherit;font-weight:600;text-align:left}
+/* Mon argent */
+.wal{margin-top:12px;padding:18px;border-radius:var(--r);border:1px solid rgba(92,235,151,.25);background:radial-gradient(90% 120% at 0% 0%,rgba(92,235,151,.16) 0%,rgba(92,235,151,0) 60%),linear-gradient(165deg,var(--card),var(--s1))}
+.wal .lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.wal .wt{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.wal .wt small{font-size:.42em;font-weight:600;color:var(--mute);margin-left:.4em;letter-spacing:0}
+.wal .wg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wal .wg>div{padding:12px 14px;border-radius:16px;background:var(--fill)}
+.wal .wg .lbl{display:block;font-size:11px}
+.wal .wg b{display:block;font-size:18px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wal .wn{margin-top:10px;color:var(--mute);font-size:13px;line-height:1.5}
 /* Navigation */
 .tp{display:none}
 body[data-tab=home] .tp[data-p=home],body[data-tab=ops] .tp[data-p=ops],body[data-tab=an] .tp[data-p=an]{display:block}
@@ -505,6 +515,7 @@ html.locked body>*:not(#lock){visibility:hidden}
       <div><span class="ki" style="--k:#ff5c8a">↓</span><span class="kt"><span class="lbl">Dépenses</span><b id="dep">0</b></span></div>
     </div>
   </section>
+  <div id="wal" class="tp" data-p="home"></div>
   <div id="ins" class="tp" data-p="home"></div>
   <div id="rav" class="tp" data-p="home"></div>
   <div id="hab" class="tp" data-p="home"></div>
@@ -807,6 +818,16 @@ html.locked body>*:not(#lock){visibility:hidden}
   <div id="simRes"></div>
 </form></div>
 
+<div class="ov" id="ovWal"><form class="sh" id="fWal" novalidate>
+  <h3><span>Ajuster mes soldes</span><button type="button" class="ib" data-close aria-label="Fermer">×</button></h3>
+  <div class="lbl" style="margin-bottom:12px">Indique ce que tu as réellement aujourd’hui. L’app recale son point de départ ; ensuite, tes revenus, dépenses, versements et retraits font évoluer ces soldes tout seuls.</div>
+  <label class="amt">Argent disponible (<span id="wCur">FCFA</span>)<input id="wCash" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <label>Épargne<input id="wSave" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <div class="lbl" style="margin:0 0 12px">Disponible = point de départ + tous tes revenus − toutes tes dépenses (épargne versée comprise). Épargne = point de départ + versements − retraits. Seules les opérations jusqu’à aujourd’hui comptent.</div>
+  <div class="err" id="wErr"></div>
+  <button class="ok" type="submit">Enregistrer</button>
+</form></div>
+
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB" type="button">Annuler</button></div>
 
 <script>
@@ -828,7 +849,7 @@ const mname=d=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 let fq="",fcat="",ftype="",fall=false;
 let hideAmt=false;try{hideAmt=localStorage.getItem("budget-hide")==="1"}catch(e){}
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const APP_V="v44";
+const APP_V="v45";
 const CONTACT={tel:"+221771503115",mail:"boyecheikhtidiane97@gmail.com",gh:"CTB97",repo:"CTB97/budget"};
 const MASK="••••";
 const themePref=()=>{try{return localStorage.getItem("budget-theme")||"dark"}catch(e){return"dark"}};
@@ -926,6 +947,7 @@ function render(){
   renderRec();
   renderIns(m,list,rev,dep,by,b);
   renderRav(m,rev,b);
+  renderWal();
   renderTrk();
   {const tb=document.body.dataset.tab;if(tb==="debts")renderDebts();else if(tb==="goals")renderGoals();else if(tb==="env")renderEnv()}
   if(document.body.dataset.tab==="set"&&$("#sBack").hidden)setRows();
@@ -964,6 +986,19 @@ function openSim(){
 $("#ins").addEventListener("click",e=>{if(e.target.id==="simOpen")openSim()});
 $("#simAmt").addEventListener("input",simRender);$("#simCat").onchange=simRender;$("#simFreq").onchange=simRender;
 $("#fSim").addEventListener("submit",e=>e.preventDefault());
+$("#wal").addEventListener("click",e=>{
+  if(e.target.id!=="walAdj")return;
+  const w=calcWealth();
+  $("#wCur").textContent=settings.cur||"FCFA";$("#wCash").value=grp(Math.max(0,Math.round(w.cash)));$("#wSave").value=grp(Math.max(0,Math.round(w.save)));$("#wErr").textContent="";
+  $("#ovWal").classList.add("on");setTimeout(()=>$("#wCash").select(),50);
+});
+$("#fWal").addEventListener("submit",e=>{
+  e.preventDefault();if(!store)return;
+  const w=calcWealth(),c=Math.round(num($("#wCash").value)),s=Math.round(num($("#wSave").value));
+  close();
+  saveSet({openCash:Math.round(num(settings.openCash)+(c-w.cash)),openSave:Math.round(num(settings.openSave)+(s-w.save))});
+  toast("Soldes ajustés");
+});
 let daySel="";
 function renderDays(m){
   const box=$("#days"),[y,mo]=m.split("-"),dim=dimOf(m),now=new Date(),cur=m===ym(now),last=m>ym(now)?0:(cur?now.getDate():dim);
@@ -1073,6 +1108,24 @@ function monthCalc(m,exId){
     projRest:rev+upRev-(dep+pace*(dim-dom)+upDep),
     daily:(rev+upRev-dep-upDep)/left,
     dailyStart:(rev+upRev-(dep-spentToday)-upDep)/left};
+}
+function calcWealth(){
+  const td=today();let R=0,D=0,S=0,W=0;
+  txs.forEach(t=>{if(String(t.date||"")>td)return;const a=num(t.amt);
+    if(t.type==="rev"){R+=a;if(t.cat==="Retrait d’épargne")W+=a}
+    else{D+=a;if(ctype(t.cat)==="save")S+=a}});
+  const cash=num(settings.openCash)+R-D,save=num(settings.openSave)+S-W;
+  return{cash,save,total:cash+save};
+}
+function renderWal(){
+  const box=$("#wal"),w=calcWealth(),cur=esc(settings.cur||"FCFA"),M=v=>hideAmt?MASK:(v<0?"−":"")+fmt(Math.abs(v));
+  const gs=goals().reduce((a,g)=>a+num(g.saved),0),free=Math.max(0,w.save-gs);
+  const empty=!txs.length&&!settings.openCash&&!settings.openSave;
+  box.innerHTML=`<div class="wal"><span class="lbl">Mon argent au total</span><div class="wt${w.total<0?" up":""}">${M(w.total)}<small>${cur}</small></div>`
+    +`<div class="wg"><div><span class="lbl">Épargne</span><b>${M(w.save)}</b></div><div><span class="lbl">Disponible</span><b class="${w.cash<0?"up":""}">${M(w.cash)}</b></div></div>`
+    +(gs>0&&!hideAmt?`<div class="wn">Dont ${fmt(Math.min(gs,Math.max(w.save,0)))} pour tes objectifs${w.save>gs?" · "+fmt(free)+" d’épargne libre":""}.</div>`:"")
+    +(empty?`<div class="wn">Indique ce que tu as aujourd’hui pour que ce total soit juste.</div>`:"")
+    +`<button type="button" class="lnk2" id="walAdj">Ajuster mes soldes</button></div>`;
 }
 function renderIns(m,list,rev,dep,by,b){
   const box=$("#ins");
@@ -1503,7 +1556,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setType(b.dataset.t));
 $("#toastB").onclick=()=>{const f=undo;undo=null;$("#toast").classList.remove("on");if(f)f()};
 
-document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt,#eAmt,#mAmt,#simAmt")){const v=grp(t.value);if(v!==t.value)t.value=v}});
+document.addEventListener("input",e=>{const t=e.target;if(t.matches&&t.matches("#fAmt,#sBud input,#aBud input,.hamt,[data-ha],[data-ra],#dAmt,#dPaid,#gTarget,#gSaved,#pAmt,#eAmt,#mAmt,#simAmt,#wCash,#wSave")){const v=grp(t.value);if(v!==t.value)t.value=v}});
 const LK="budget-lock";
 const b64=x=>btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -1718,7 +1771,7 @@ $("#imp").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tx))throw 0;
     for(const t of d.tx){if(!t||!t.id)continue;const{id,...b}=t;await store.put(String(id),{type:b.type==="rev"?"rev":"dep",amt:num(b.amt),cat:String(b.cat||"Autre"),date:String(b.date||today()),note:String(b.note||""),ts:+b.ts||Date.now(),...(b.nd===true||b.nd===false?{nd:b.nd}:{}),...(b.goal?{goal:String(b.goal)}:{})})}
-    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],envRoll:d.settings.envRoll||settings.envRoll||{},catType:d.settings.catType||settings.catType||{},envAuto:d.settings.envAuto!==undefined?d.settings.envAuto:settings.envAuto,debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
+    if(d.settings)await store.saveSettings({cur:String(d.settings.cur||"FCFA"),budgets:d.settings.budgets||{},budgetsByMonth:d.settings.budgetsByMonth||settings.budgetsByMonth||{},recurring:d.settings.recurring||settings.recurring||[],envRoll:d.settings.envRoll||settings.envRoll||{},catType:d.settings.catType||settings.catType||{},openCash:d.settings.openCash||settings.openCash||0,openSave:d.settings.openSave||settings.openSave||0,envAuto:d.settings.envAuto!==undefined?d.settings.envAuto:settings.envAuto,debts:d.settings.debts||settings.debts||[],goals:d.settings.goals||settings.goals||[],recDone:d.settings.recDone||settings.recDone||[],habits:d.settings.habits||settings.habits||[],habDone:d.settings.habDone||settings.habDone||[],habFrom:d.settings.habFrom||settings.habFrom||""});
     close();toast(d.tx.length+" opérations restaurées");
   }catch(er){$("#sErr").textContent="Fichier de sauvegarde illisible."}
 };
